@@ -1,3 +1,6 @@
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
 import com.android.build.api.variant.FilterConfiguration
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -99,8 +102,11 @@ android {
 
     named("debug") {
       applicationIdSuffix = ".debug"
-      versionNameSuffix = "-${getCommitCount()}"
       resValue("string", "app_name", "MpvRa-Debug")
+
+      val buildTime = LocalDateTime.now()
+        .format(DateTimeFormatter.ofPattern("HH.mm.ss yy.MM.dd"))
+      versionNameSuffix = "-${getCommitCount()} ($buildTime)"
     }
   }
 

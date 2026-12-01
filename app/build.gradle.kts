@@ -79,7 +79,7 @@ android {
 
   buildTypes {
     named("release") {
-      versionNameSuffix = "-r10"
+      versionNameSuffix = "-r11"
       
       resValue("string", "app_name", "MpvRa")
       isMinifyEnabled = true

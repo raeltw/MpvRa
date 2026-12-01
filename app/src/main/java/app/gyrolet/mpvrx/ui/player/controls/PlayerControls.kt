@@ -815,13 +815,20 @@ fun PlayerControls(
                 height = Dimension.wrapContent
             }
         ) {
-            Row(
+            /* Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .padding(vertical = customButtonsRowVerticalPadding)
                     .horizontalScroll(rememberScrollState())
-            ) {
+            ) */
+          // 261201 button站起來!
+          Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+            horizontalAlignment = Alignment.Start,
+            modifier = Modifier
+              .padding(vertical = customButtonsRowVerticalPadding)
+          ) {
                 leftCustomButtons.forEach { button ->
                     key(button.id) {
                     val buttonInteractionSource = remember { MutableInteractionSource() }
@@ -877,13 +884,20 @@ fun PlayerControls(
                         landscapeRightButtonsTopPx = coordinates.positionInParent().y.roundToInt()
                     }
         ) {
-            Row(
+            /* Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .padding(vertical = customButtonsRowVerticalPadding)
                     .horizontalScroll(rememberScrollState(), reverseScrolling = true)
-            ) {
+            ) */
+          // 261201 button站起來!
+          Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
+            horizontalAlignment = Alignment.End,
+            modifier = Modifier
+              .padding(vertical = customButtonsRowVerticalPadding)
+          ) {
                 rightCustomButtons.forEach { button ->
                     key(button.id) {
                     val buttonInteractionSource = remember { MutableInteractionSource() }

@@ -20,7 +20,8 @@ local.properties
 *.ap_
 *.aab
 *.aar
-!app/libs/mpvlib.aar
+# 不要上傳到 github
+# !app/libs/mpvlib.aar
 
 # Release folders
 app/release/

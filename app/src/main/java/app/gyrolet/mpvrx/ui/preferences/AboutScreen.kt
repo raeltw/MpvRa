@@ -75,6 +75,33 @@ import app.gyrolet.mpvrx.utils.clipboard.SafeClipboard
 import app.gyrolet.mpvrx.utils.update.UpdateViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.serialization.Serializable
+import androidx.compose.foundation.shape.GenericShape
+import androidx.compose.ui.draw.clip
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sign
+import kotlin.math.sin
+
+// 261201 圓角圖示
+private val SquircleShape = GenericShape { size, _ ->
+  val width = size.width
+  val height = size.height
+  val rx = width / 2f
+  val ry = height / 2f
+  val n = 3.4
+
+  moveTo(width, ry)
+  for (i in 0..360) {
+    val rad = Math.toRadians(i.toDouble())
+    val c = cos(rad)
+    val s = sin(rad)
+    val x = rx + rx * abs(c).pow(2.0 / n).toFloat() * sign(c).toFloat()
+    val y = ry + ry * abs(s).pow(2.0 / n).toFloat() * sign(s).toFloat()
+    lineTo(x, y)
+  }
+  close()
+}
 
 @Serializable
 object AboutScreen : Screen {
@@ -180,7 +207,9 @@ object AboutScreen : Screen {
           ) {
             Column {
               Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.size(64.dp)) {
+                Box(modifier = Modifier
+                  .size(64.dp)
+                  .clip(SquircleShape)) {
                   AndroidView(
                     modifier = Modifier.matchParentSize(),
                     factory = { ctx ->

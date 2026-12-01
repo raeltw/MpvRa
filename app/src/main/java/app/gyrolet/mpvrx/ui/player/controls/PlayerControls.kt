@@ -825,7 +825,8 @@ fun PlayerControls(
           // 261201 button站起來!
           Column(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
-            horizontalAlignment = Alignment.Start,
+            // horizontalAlignment = Alignment.Start,
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
               .padding(vertical = customButtonsRowVerticalPadding)
           ) {
@@ -894,7 +895,8 @@ fun PlayerControls(
           // 261201 button站起來!
           Column(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.Bottom),
-            horizontalAlignment = Alignment.End,
+            //horizontalAlignment = Alignment.End,
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
               .padding(vertical = customButtonsRowVerticalPadding)
           ) {

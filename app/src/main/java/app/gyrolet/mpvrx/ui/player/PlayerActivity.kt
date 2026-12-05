@@ -2628,6 +2628,13 @@ class PlayerActivity :
           viewModel.setVideoZoom(zoomPreference)
         }
       }
+
+      withContext(Dispatchers.Main) {
+        val panXPreference = playerPreferences.getVideoPanXPref(fileName).get()
+        val panYPreference = playerPreferences.getVideoPanYPref(fileName).get()
+        viewModel.setVideoPan(panXPreference, panYPreference)
+      }
+
     }
 
     // Save to recently played when video actually loads and plays

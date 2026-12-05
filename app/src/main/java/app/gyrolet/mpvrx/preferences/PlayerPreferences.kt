@@ -31,7 +31,7 @@ enum class PlayerClockFormat(
 }
 
 class PlayerPreferences(
-  preferenceStore: PreferenceStore,
+  private val preferenceStore: PreferenceStore,
 ) {
   val orientation = preferenceStore.getEnum("player_orientation", PlayerOrientation.Video)
   val invertDuration = preferenceStore.getBoolean("invert_duration")
@@ -77,7 +77,16 @@ class PlayerPreferences(
   val playerTimeToDisappear = preferenceStore.getInt("player_time_to_disappear", 4000)
   val clockFormat = preferenceStore.getEnum("player_clock_format", PlayerClockFormat.SYSTEM)
 
-  val defaultVideoZoom = preferenceStore.getFloat("default_video_zoom", 0f)
+  val defaultVideoZoom = preferenceStore.getFloat("default_video_zoom", -0.02f)
+  val defaultVideoPanX = preferenceStore.getFloat("default_video_pan_x", 0f)
+  val defaultVideoPanY = preferenceStore.getFloat("default_video_pan_y", 0f)
+
+  fun getVideoPanXPref(mediaKey: String) =
+    preferenceStore.getFloat("video_pan_x_${mediaKey.hashCode()}", defaultVideoPanX.get())
+
+  fun getVideoPanYPref(mediaKey: String) =
+    preferenceStore.getFloat("video_pan_y_${mediaKey.hashCode()}", defaultVideoPanY.get())
+
   val panAndZoomEnabled = preferenceStore.getBoolean("pan_and_zoom_enabled", false)
 
   val includeSubtitlesInSnapshot = preferenceStore.getBoolean("include_subtitles_in_snapshot", false)

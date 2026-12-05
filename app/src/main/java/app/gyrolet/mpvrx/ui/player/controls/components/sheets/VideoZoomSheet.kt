@@ -55,6 +55,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.height
 
+
 @Composable
 fun VideoZoomSheet(
   videoZoom: Float,
@@ -65,42 +66,90 @@ fun VideoZoomSheet(
 ) {
   val playerPreferences = koinInject<PlayerPreferences>()
   val defaultZoom by playerPreferences.defaultVideoZoom.collectAsState()
+  val defaultPanX by playerPreferences.defaultVideoPanX.collectAsState()
+  val defaultPanY by playerPreferences.defaultVideoPanY.collectAsState()
+  val mediaKey = remember { MPVLib.getPropertyString("filename") ?: "" }
+  var isLoaded by remember { androidx.compose.runtime.mutableStateOf(false) }
+
   val panAndZoomEnabled by playerPreferences.panAndZoomEnabled.collectAsState()
   var zoom by remember { mutableFloatStateOf(videoZoom) }
+  var panX by remember { mutableFloatStateOf(0f) }
+  var panY by remember { mutableFloatStateOf(0f) }
 
   val currentOnSetVideoZoom by rememberUpdatedState(onSetVideoZoom)
 
   LaunchedEffect(Unit) {
     val mpvZoom = MPVLib.getPropertyDouble("video-zoom")?.toFloat() ?: videoZoom
     zoom = mpvZoom
+    val mpvPanX = MPVLib.getPropertyDouble("video-pan-x")?.toFloat() ?: 0f
+    panX = mpvPanX
+    val mpvPanY = MPVLib.getPropertyDouble("video-pan-y")?.toFloat() ?: 0f
+    panY = mpvPanY
+
+    isLoaded = true
+
   }
+
 
   LaunchedEffect(zoom) {
     currentOnSetVideoZoom(zoom)
   }
 
-  PlayerSheet(onDismissRequest = onDismissRequest) {
-    ZoomVideoSheet(
+  LaunchedEffect(panX) {
+    if (isLoaded) {
+      MPVLib.setPropertyDouble("video-pan-x", panX.toDouble())
+      if (mediaKey.isNotBlank()) playerPreferences.getVideoPanXPref(mediaKey).set(panX)
+    }
+  }
+
+  LaunchedEffect(panY) {
+    if (isLoaded) {
+      MPVLib.setPropertyDouble("video-pan-y", panY.toDouble())
+      if (mediaKey.isNotBlank()) playerPreferences.getVideoPanYPref(mediaKey).set(panY)
+    }
+  }
+
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    customMaxWidth = 420.dp, // 原本橫屏是 640.dp，改窄成約一半
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+  ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+    ) {
+      ZoomVideoSheet(
       zoom = zoom,
+      panX = panX,
+      panY = panY,
       defaultZoom = defaultZoom,
+      defaultPanX = defaultPanX,
+      defaultPanY = defaultPanY,
       panAndZoomEnabled = panAndZoomEnabled,
       onZoomChange = { newZoom -> zoom = newZoom },
+      onPanXChange = { newPanX -> panX = newPanX },
+      onPanYChange = { newPanY -> panY = newPanY },
       onSetAsDefault = {
         playerPreferences.defaultVideoZoom.set(zoom)
+        playerPreferences.defaultVideoPanX.set(panX)
+        playerPreferences.defaultVideoPanY.set(panY)
       },
       onReset = {
-        zoom = 0f
-        playerPreferences.defaultVideoZoom.set(0f)
+        zoom = -0.02f
+        panX = 0f
+        panY = 0f
         onResetVideoPan()
       },
       onPanAndZoomToggle = { enabled ->
         playerPreferences.panAndZoomEnabled.set(enabled)
         if (!enabled) {
+          panX = 0f
+          panY = 0f
           onResetVideoPan()
         }
       },
       modifier = modifier,
-    )
+      )
+    }
   }
 }
 
@@ -108,16 +157,22 @@ fun VideoZoomSheet(
 @Composable
 private fun ZoomVideoSheet(
   zoom: Float,
+  panX: Float,
+  panY: Float,
   defaultZoom: Float,
+  defaultPanX: Float,
+  defaultPanY: Float,
   panAndZoomEnabled: Boolean,
   onZoomChange: (Float) -> Unit,
+  onPanXChange: (Float) -> Unit,
+  onPanYChange: (Float) -> Unit,
   onSetAsDefault: () -> Unit,
   onReset: () -> Unit,
   onPanAndZoomToggle: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val isDefault = zoom == defaultZoom
-  val isZero = zoom == 0f
+  val isDefault = zoom == defaultZoom && panX == defaultPanX && panY == defaultPanY
+  val isZero = zoom == -0.02f && panX == 0f && panY == 0f
 
   Column(
     modifier =
@@ -186,6 +241,14 @@ private fun ZoomVideoSheet(
               modifier = Modifier.height(6.dp),
             )
           },
+          thumb = {
+            Box(
+              modifier = Modifier
+                .size(width = 4.dp, height = 18.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            )
+          },
         )
 
         // 右側：點靠最右對齊 (+0.01x)
@@ -210,6 +273,186 @@ private fun ZoomVideoSheet(
       }
     }
 
+    // Video Pan X slider
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "Video Pan X",
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          text = "%.3f".format(panX),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      }
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        // 左側 (-0.01)
+        Box(
+          contentAlignment = Alignment.CenterStart,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = panX > -0.5f) {
+              val newPanX = (panX - 0.002f).coerceAtLeast(-0.5f)
+              onPanXChange(newPanX)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (panX > -0.5f) 0.9f else 0.25f)),
+          )
+        }
+
+        Slider(
+          value = panX,
+          onValueChange = onPanXChange,
+          modifier = Modifier.weight(1f),
+          valueRange = -0.5f..0.5f,
+          track = { sliderState ->
+            androidx.compose.material3.SliderDefaults.Track(
+              sliderState = sliderState,
+              modifier = Modifier.height(6.dp),
+            )
+          },
+          thumb = {
+            Box(
+              modifier = Modifier
+                .size(width = 4.dp, height = 18.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            )
+          },
+        )
+
+        // 右側 (+0.01)
+        Box(
+          contentAlignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = panX < 1f) {
+              val newPanX = (panX + 0.002f).coerceAtMost(1f)
+              onPanXChange(newPanX)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (panX < 1f) 0.9f else 0.25f)),
+          )
+        }
+      }
+    }
+
+// Video Pan Y slider
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "Video Pan Y",
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          text = "%.3f".format(panY),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+      }
+
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        // 左側 (-0.002)
+        Box(
+          contentAlignment = Alignment.CenterStart,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = panY > -0.5f) {
+              val newPanY = (panY - 0.002f).coerceAtLeast(-0.5f)
+              onPanYChange(newPanY)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (panY > -0.5f) 0.9f else 0.25f)),
+          )
+        }
+
+        Slider(
+          value = panY,
+          onValueChange = onPanYChange,
+          modifier = Modifier.weight(1f),
+          valueRange = -0.5f..0.5f,
+          track = { sliderState ->
+            androidx.compose.material3.SliderDefaults.Track(
+              sliderState = sliderState,
+              modifier = Modifier.height(6.dp),
+            )
+          },
+          thumb = {
+            Box(
+              modifier = Modifier
+                .size(width = 4.dp, height = 18.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary),
+            )
+          },
+        )
+
+        // 右側 (+0.002)
+        Box(
+          contentAlignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = panY < 1f) {
+              val newPanY = (panY + 0.002f).coerceAtMost(1f)
+              onPanYChange(newPanY)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (panY < 1f) 0.9f else 0.25f)),
+          )
+        }
+      }
+    }
+
     HorizontalDivider(
       modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
       color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
@@ -223,7 +466,7 @@ private fun ZoomVideoSheet(
           .padding(horizontal = MaterialTheme.spacing.medium),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
-      // Pan & Zoom toggle
+      /* Pan & Zoom toggle
       Row(
         verticalAlignment = Alignment.CenterVertically,
       ) {
@@ -262,6 +505,7 @@ private fun ZoomVideoSheet(
           color = if (panAndZoomEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
+      */
 
       // Action buttons
       Row(
@@ -287,7 +531,3 @@ private fun ZoomVideoSheet(
     }
   }
 }
-
-
-
-

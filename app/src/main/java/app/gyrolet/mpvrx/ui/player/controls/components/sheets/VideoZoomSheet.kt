@@ -44,6 +44,16 @@ import app.gyrolet.mpvrx.presentation.components.SliderItem
 import app.gyrolet.mpvrx.ui.theme.spacing
 import `is`.xyz.mpv.MPVLib
 import org.koin.compose.koinInject
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Slider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.foundation.layout.height
 
 @Composable
 fun VideoZoomSheet(
@@ -94,6 +104,7 @@ fun VideoZoomSheet(
   }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun ZoomVideoSheet(
   zoom: Float,
@@ -117,42 +128,85 @@ private fun ZoomVideoSheet(
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     // Zoom slider with +/- buttons
-    Row(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(horizontal = MaterialTheme.spacing.medium),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+    val haptic = LocalHapticFeedback.current
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
     ) {
-      FilledTonalIconButton(
-        onClick = {
-          val newZoom = (zoom - 0.01f).coerceAtLeast(-1f)
-          onZoomChange(newZoom)
-        },
-        modifier = Modifier.size(36.dp),
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(Icons.Default.Remove, contentDescription = "Decrease zoom", modifier = Modifier.size(18.dp))
+        Text(
+          text = stringResource(id = R.string.player_sheets_zoom_slider_label),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          text = "%.2fx".format(zoom),
+          style = MaterialTheme.typography.bodyMedium,
+        )
       }
 
-      SliderItem(
-        label = stringResource(id = R.string.player_sheets_zoom_slider_label),
-        value = zoom,
-        valueText = "%.2fx".format(zoom),
-        onChange = onZoomChange,
-        max = 3f,
-        min = -1f,
-        modifier = Modifier.weight(1f),
-      )
-
-      FilledTonalIconButton(
-        onClick = {
-          val newZoom = (zoom + 0.01f).coerceAtMost(3f)
-          onZoomChange(newZoom)
-        },
-        modifier = Modifier.size(36.dp),
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        Icon(Icons.Default.Add, contentDescription = "Increase zoom", modifier = Modifier.size(18.dp))
+        // 左側：點靠最左對齊 (-0.01x)
+        Box(
+          contentAlignment = Alignment.CenterStart,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = zoom > -1f) {
+              val newZoom = (zoom - 0.01f).coerceAtLeast(-1f)
+              onZoomChange(newZoom)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (zoom > -1f) 0.9f else 0.25f)),
+          )
+        }
+
+        Slider(
+          value = zoom,
+          onValueChange = onZoomChange,
+          modifier = Modifier.weight(1f),
+          valueRange = -1f..3f,
+          track = { sliderState ->
+            androidx.compose.material3.SliderDefaults.Track(
+              sliderState = sliderState,
+              modifier = Modifier.height(6.dp),
+            )
+          },
+        )
+
+        // 右側：點靠最右對齊 (+0.01x)
+        Box(
+          contentAlignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .size(width = 12.dp, height = 32.dp)
+            .clip(CircleShape)
+            .clickable(enabled = zoom < 3f) {
+              val newZoom = (zoom + 0.01f).coerceAtMost(3f)
+              onZoomChange(newZoom)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(8.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (zoom < 3f) 0.9f else 0.25f)),
+          )
+        }
       }
     }
 

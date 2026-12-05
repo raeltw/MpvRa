@@ -252,6 +252,10 @@ fun SubtitleSettingsTypographyCard(
             }
             MPVLib.setPropertyString("sub-back-color", targetColor)
             MPVLib.setPropertyString("secondary-sub-back-color", targetColor)
+            //261205 -r18
+            val targetShadowOffset = if (it == SubtitlesBorderStyle.OutlineAndShadow) preferences.shadowOffset.get() else 0
+            MPVLib.setPropertyInt("sub-shadow-offset", targetShadowOffset)
+            MPVLib.setPropertyInt("secondary-sub-shadow-offset", targetShadowOffset)
           },
           title = { Text(stringResource(R.string.player_sheets_subtitles_border_style)) },
           valueToText = { AnnotatedString(resources.getString(it.titleRes)) },
@@ -284,8 +288,11 @@ fun SubtitleSettingsTypographyCard(
         onChange = {
           localShadowOffset = it
           preferences.shadowOffset.set(it)
-          MPVLib.setPropertyInt("sub-shadow-offset", it)
-          MPVLib.setPropertyInt("secondary-sub-shadow-offset", it)
+          //261205 -r18
+          if (borderStyle == SubtitlesBorderStyle.OutlineAndShadow) {
+            MPVLib.setPropertyInt("sub-shadow-offset", it)
+            MPVLib.setPropertyInt("secondary-sub-shadow-offset", it)
+          }
         },
         min = -20,
         max = 20,

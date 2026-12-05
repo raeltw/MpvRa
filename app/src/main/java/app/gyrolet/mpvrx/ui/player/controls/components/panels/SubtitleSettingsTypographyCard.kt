@@ -243,6 +243,15 @@ fun SubtitleSettingsTypographyCard(
             preferences.borderStyle.set(it)
             MPVLib.setPropertyString("sub-border-style", it.value)
             MPVLib.setPropertyString("secondary-sub-border-style", it.value)
+
+            // 261205 切換樣式時，同步切換對應的陰影或背景顏色
+            val targetColor = if (it == SubtitlesBorderStyle.OutlineAndShadow) {
+              preferences.shadowColor.get().toColorHexString()
+            } else {
+              preferences.backgroundColor.get().toColorHexString()
+            }
+            MPVLib.setPropertyString("sub-back-color", targetColor)
+            MPVLib.setPropertyString("secondary-sub-back-color", targetColor)
           },
           title = { Text(stringResource(R.string.player_sheets_subtitles_border_style)) },
           valueToText = { AnnotatedString(resources.getString(it.titleRes)) },

@@ -2898,8 +2898,14 @@ class PlayerActivity :
       MPVLib.setPropertyInt("${prefix}shadow-offset", shadowOffset)
       MPVLib.setPropertyString("${prefix}color", textColor)
       MPVLib.setPropertyString("${prefix}border-color", borderColor)
-      MPVLib.setPropertyString("${prefix}back-color", backgroundColor)
-      MPVLib.setPropertyString("${prefix}shadow-color", shadowColor)
+      //MPVLib.setPropertyString("${prefix}back-color", backgroundColor)
+      //MPVLib.setPropertyString("${prefix}shadow-color", shadowColor)
+      // 261205
+      //修正錯誤
+      val effectiveBackOrShadowColor =
+        if (borderStyle == "outline-and-shadow") shadowColor else backgroundColor
+      MPVLib.setPropertyString("${prefix}back-color", effectiveBackOrShadowColor)
+
       MPVLib.setPropertyString("${prefix}scale-by-window", scaleValue)
       MPVLib.setPropertyString("${prefix}use-margins", scaleValue)
       MPVLib.setPropertyFloat("${prefix}scale", subScale)

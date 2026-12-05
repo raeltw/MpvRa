@@ -36,6 +36,8 @@ enum class PlayerButton(
   BACKGROUND_PLAYBACK(Icons.Outlined.Headset),
   AMBIENT_MODE(Icons.Outlined.BlurOff),
   TIME_NETWORK(Icons.Default.AccessTime),
+  //261205
+  SLEEP_TIMER(Icons.Outlined.Timer),
   NONE(Icons.Outlined.Bookmarks),
 }
 
@@ -82,5 +84,7 @@ fun getPlayerButtonLabel(button: PlayerButton): String =
     PlayerButton.BACKGROUND_PLAYBACK -> "Background Playback"
     PlayerButton.AMBIENT_MODE -> "Ambience Mode"
     PlayerButton.TIME_NETWORK -> "Time + Network"
+    //261205
+    PlayerButton.SLEEP_TIMER -> "Sleep Timer"
     PlayerButton.NONE -> "None"
   }

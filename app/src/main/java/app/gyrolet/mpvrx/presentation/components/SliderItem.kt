@@ -23,6 +23,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.ui.theme.spacing
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun SliderItem(
@@ -68,19 +75,63 @@ fun SliderItem(
         )
       }
 
-      Slider(
-        value = value.toFloat(),
-        onValueChange = {
-          val newValue = it.toInt()
-          if (newValue != value) {
-            onChange(newValue)
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-          }
-        },
+      Row(
         modifier = Modifier.fillMaxWidth(),
-        valueRange = min.toFloat()..max.toFloat(),
-        steps = (max - min - 1).coerceAtLeast(0),
-      )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(-2.dp),
+      ) {
+        // 左側：點靠外側對齊 (-1)
+        Box(
+          contentAlignment = Alignment.CenterStart,
+          modifier = Modifier
+            .size(width = 12.dp, height = 28.dp)
+            .clip(CircleShape)
+            .clickable(enabled = value > min) {
+              onChange((value - 1).coerceAtLeast(min))
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(5.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (value > min) 0.9f else 0.25f)),
+          )
+        }
+
+        Slider(
+          value = value.toFloat(),
+          onValueChange = {
+            val newValue = it.toInt()
+            if (newValue != value) {
+              onChange(newValue)
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+          },
+          modifier = Modifier.weight(1f),
+          valueRange = min.toFloat()..max.toFloat(),
+          steps = (max - min - 1).coerceAtLeast(0),
+        )
+
+        // 右側：點靠外側對齊 (+1)
+        Box(
+          contentAlignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .size(width = 12.dp, height = 28.dp)
+            .clip(CircleShape)
+            .clickable(enabled = value < max) {
+              onChange((value + 1).coerceAtMost(max))
+              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            },
+        ) {
+          Box(
+            modifier = Modifier
+              .size(5.dp)
+              .clip(CircleShape)
+              .background(Color.White.copy(alpha = if (value < max) 0.9f else 0.25f)),
+          )
+        }
+      }
     }
   }
 }

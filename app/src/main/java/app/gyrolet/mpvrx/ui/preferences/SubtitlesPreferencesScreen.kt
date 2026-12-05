@@ -421,6 +421,8 @@ object SubtitlesPreferencesScreen : Screen {
           }
 
           // === ONLINE SUBTITLE SECTION ===
+// 261205
+/* 拿掉線上字幕搜尋
           item {
             PreferenceSectionHeader(title = stringResource(R.string.pref_section_subtitle_search))
           }
@@ -956,7 +958,7 @@ object SubtitlesPreferencesScreen : Screen {
                 )
               }
             }
-          }
+          } */
         }
       }
     }

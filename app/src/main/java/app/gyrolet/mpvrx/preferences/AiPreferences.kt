@@ -18,6 +18,13 @@ class AiPreferences(
 ) {
   val enabled = preferenceStore.getBoolean("ai_enabled", false)
 
+  // 261205
+  // 強制關掉AI選項
+  init {
+    enabled.set(false)
+  }
+  //
+
   val provider = preferenceStore.getEnum("ai_provider", AiProvider.OPENCODE)
 
   val openCodeApiKey = preferenceStore.getString("ai_opencode_api_key", "")

@@ -198,9 +198,11 @@ fun SubtitlesSheet(
         stringResource(R.string.player_sheets_add_ext_sub),
         onAddSubtitle,
         actions = {
-          IconButton(onClick = onOpenOnlineSearch) {
-            Icon(Icons.Default.Search, null)
-          }
+          // 261205
+          // 拿掉字幕線上搜尋
+          //IconButton(onClick = onOpenOnlineSearch) {
+          //  Icon(Icons.Default.Search, null)
+          //}
           if (isOnlineProvider && aiEnabled && realtimeSubsEnabled) {
             IconButton(onClick = onGenerateSubtitle) {
               Icon(Icons.Default.Subtitles, "Generate subtitles")

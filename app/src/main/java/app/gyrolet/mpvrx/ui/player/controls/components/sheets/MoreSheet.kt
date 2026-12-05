@@ -125,7 +125,9 @@ fun MoreSheet(
         Row(
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          var isSleepTimerDialogShown by remember { mutableStateOf(false) }
+          // 261205
+          // 搬到 icon
+          /* var isSleepTimerDialogShown by remember { mutableStateOf(false) }
           TextButton(onClick = { isSleepTimerDialogShown = true }) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -151,7 +153,7 @@ fun MoreSheet(
                 )
               }
             }
-          }
+          } */
           TextButton(onClick = onEnterFiltersPanel) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -296,7 +298,7 @@ fun MoreSheet(
   }
 }
 
-private val sleepTimerPresets = listOf(15, 30, 45, 60)
+private val sleepTimerPresets = listOf(10, 20, 30, 60)
 
 private suspend fun applyAnime4KRuntimeSelection(
   anime4kManager: Anime4KManager,
@@ -379,14 +381,92 @@ fun TimePickerDialog(
             )
         }
 
-        val state =
+        /* val state =
           rememberTimePickerState(
             remainingTime / 3600,
             (remainingTime % 3600) / 60,
             is24Hour = true,
           )
 
-        TimeInput(state = state)
+        TimeInput(state = state) */
+
+        //261205
+        //改成 分:秒
+        var minutesText by remember(remainingTime) {
+          mutableStateOf(if (remainingTime > 0) (remainingTime / 60).toString() else "")
+        }
+        var secondsText by remember(remainingTime) {
+          mutableStateOf(if (remainingTime > 0) String.format("%02d", remainingTime % 60) else "")
+        }
+
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.material3.OutlinedTextField(
+              value = minutesText,
+              onValueChange = { minutesText = it.filter { ch -> ch.isDigit() }.take(3) },
+              placeholder = {
+                Text(
+                  "00",
+                  style = MaterialTheme.typography.headlineLarge,
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              },
+              textStyle = MaterialTheme.typography.headlineLarge.copy(
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+              ),
+              singleLine = true,
+              keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+              ),
+              modifier = Modifier.width(96.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+              "分鐘",
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+
+          Text(
+            text = ":",
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.padding(bottom = 20.dp),
+          )
+
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            androidx.compose.material3.OutlinedTextField(
+              value = secondsText,
+              onValueChange = { secondsText = it.filter { ch -> ch.isDigit() }.take(2) },
+              placeholder = {
+                Text(
+                  "00",
+                  style = MaterialTheme.typography.headlineLarge,
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              },
+              textStyle = MaterialTheme.typography.headlineLarge.copy(
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+              ),
+              singleLine = true,
+              keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+              ),
+              modifier = Modifier.width(96.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+              "秒數",
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        }
         
         // Quick Presets
         Column(
@@ -438,7 +518,9 @@ fun TimePickerDialog(
             }
             Button(
               onClick = {
-                onTimeSelect(state.hour * 3600 + state.minute * 60)
+                val mins = minutesText.toIntOrNull() ?: 0
+                val secs = secondsText.toIntOrNull() ?: 0
+                onTimeSelect(mins * 60 + secs)
                 onDismissRequest()
               },
             ) {

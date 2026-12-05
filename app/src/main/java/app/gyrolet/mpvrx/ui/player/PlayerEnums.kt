@@ -103,6 +103,7 @@ enum class Sheets {
   Playlist,
   AmbientConfig,
   FrameNavigation,
+  SleepTimer,
 }
 
 enum class Panels {

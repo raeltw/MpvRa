@@ -193,7 +193,7 @@ object PreferencesScreen : Screen {
           ),
         ),
       ),
-      SettingsSection(
+/*      SettingsSection(
         title = stringResource(R.string.pref_section_ai),
         tint = colorScheme.onSurfaceVariant,
         items = listOf(
@@ -204,7 +204,7 @@ object PreferencesScreen : Screen {
             screen = AiIntegrationScreen,
           ),
         ),
-      ),
+      ), */
       SettingsSection(
         title = stringResource(R.string.pref_section_advanced),
         tint = colorScheme.onSurfaceVariant,

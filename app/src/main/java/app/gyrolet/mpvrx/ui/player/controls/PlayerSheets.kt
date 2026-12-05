@@ -24,6 +24,7 @@ import app.gyrolet.mpvrx.ui.player.controls.components.sheets.SubtitlesSheet
 import app.gyrolet.mpvrx.ui.player.controls.components.sheets.OnlineSubtitleSearchSheet
 import app.gyrolet.mpvrx.ui.player.controls.components.sheets.VideoZoomSheet
 import app.gyrolet.mpvrx.ui.player.controls.components.sheets.AmbientSheet
+import app.gyrolet.mpvrx.ui.player.controls.components.sheets.TimePickerDialog
 import dev.vivvvek.seeker.Segment
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -212,6 +213,15 @@ fun PlayerSheets(
         selectedEpisode = selectedEpisode,
         onSelectEpisode = { viewModel.selectEpisode(it) },
         onClearMediaSelection = { viewModel.clearMediaSelection() }
+      )
+    }
+
+    //261205
+    Sheets.SleepTimer -> {
+      TimePickerDialog(
+        remainingTime = sleepTimerTimeRemaining,
+        onDismissRequest = onDismissRequest,
+        onTimeSelect = onStartSleepTimer,
       )
     }
 

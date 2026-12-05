@@ -76,10 +76,11 @@ fun SubtitleSettingsColorsCard(
     Column {
       AssOverrideWarningBanner(viewModel = viewModel, preferences = preferences)
 
+// 261205
       var currentColorType by remember { mutableStateOf(SubColorType.Text) }
-      var currentColor by remember { mutableIntStateOf(getCurrentMPVColor(currentColorType)) }
+      var currentColor by remember { mutableIntStateOf(currentColorType.preference(preferences).get()) }
       LaunchedEffect(currentColorType) {
-        currentColor = getCurrentMPVColor(currentColorType)
+        currentColor = currentColorType.preference(preferences).get()
       }
       Row(
         horizontalArrangement = Arrangement.Center,
@@ -110,9 +111,9 @@ fun SubtitleSettingsColorsCard(
         Spacer(Modifier.weight(1f))
         TextButton(
           onClick = {
+            // 261205
             resetColors(preferences, currentColorType)
-            currentColor = getCurrentMPVColor(currentColorType)
-          },
+            currentColor = currentColorType.preference(preferences).get()          },
         ) {
           Row(
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
@@ -128,10 +129,18 @@ fun SubtitleSettingsColorsCard(
         onColorChange = {
           currentColor = it
           currentColorType.preference(preferences).set(it)
-          val hexColor = it.toColorHexString()
-          MPVLib.setPropertyString(currentColorType.property, hexColor)
-          val secondaryProp = currentColorType.property.replace("sub-", "secondary-sub-")
-          MPVLib.setPropertyString(secondaryProp, hexColor)
+          val currentBorderStyle = preferences.borderStyle.get()
+          val shouldApplyToMpv = when (currentColorType) {
+            SubColorType.Background -> currentBorderStyle != SubtitlesBorderStyle.OutlineAndShadow
+            SubColorType.Shadow -> currentBorderStyle == SubtitlesBorderStyle.OutlineAndShadow
+            else -> true
+          }
+          if (shouldApplyToMpv) {
+            val hexColor = it.toColorHexString()
+            MPVLib.setPropertyString(currentColorType.property, hexColor)
+            val secondaryProp = currentColorType.property.replace("sub-", "secondary-sub-")
+            MPVLib.setPropertyString(secondaryProp, hexColor)
+          }
         },
       )
     }
@@ -185,8 +194,16 @@ fun resetColors(
     SubColorType.Background -> preferences.backgroundColor.deleteAndGet().toColorHexString()
     SubColorType.Shadow -> preferences.shadowColor.deleteAndGet().toColorHexString()
   }
-  MPVLib.setPropertyString(type.property, hexColor)
-  MPVLib.setPropertyString(type.property.replace("sub-", "secondary-sub-"), hexColor)
+  val currentBorderStyle = preferences.borderStyle.get()
+  val shouldApplyToMpv = when (type) {
+    SubColorType.Background -> currentBorderStyle != SubtitlesBorderStyle.OutlineAndShadow
+    SubColorType.Shadow -> currentBorderStyle == SubtitlesBorderStyle.OutlineAndShadow
+    else -> true
+  }
+  if (shouldApplyToMpv) {
+    MPVLib.setPropertyString(type.property, hexColor)
+    MPVLib.setPropertyString(type.property.replace("sub-", "secondary-sub-"), hexColor)
+  }
 }
 
 val getCurrentMPVColor: (SubColorType) -> Int = {

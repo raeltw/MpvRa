@@ -920,6 +920,62 @@ fun RenderPlayerButton(
       }
     }
 
+    //261205
+    PlayerButton.SLEEP_TIMER -> {
+      val remainingTime by viewModel.remainingTime.collectAsState()
+      if (remainingTime > 0) {
+        Surface(
+          shape = CircleShape,
+          color = if (hideBackground) Color.Transparent else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
+          contentColor = if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface,
+          tonalElevation = 0.dp,
+          shadowElevation = 0.dp,
+          border = if (hideBackground) null else BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+          ),
+          modifier = Modifier
+            .height(buttonSize)
+            .clip(CircleShape)
+            .clickable(
+              interactionSource = remember { MutableInteractionSource() },
+              indication = ripple(bounded = true),
+              onClick = {
+                clickEvent()
+                onOpenSheet(Sheets.SleepTimer)
+              },
+            ),
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+            modifier = Modifier.padding(
+              horizontal = MaterialTheme.spacing.small,
+              vertical = MaterialTheme.spacing.small,
+            ),
+          ) {
+            AppSymbolIcon(
+              imageVector = Icons.Outlined.Timer,
+              contentDescription = "Sleep Timer",
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+            Text(
+              text = android.text.format.DateUtils.formatElapsedTime(remainingTime.toLong()),
+              maxLines = 1,
+              style = MaterialTheme.typography.bodyMedium,
+            )
+          }
+        }
+      } else {
+        ControlsButton(
+          icon = Icons.Outlined.Timer,
+          onClick = { onOpenSheet(Sheets.SleepTimer) },
+          color = if (hideBackground) controlColor else MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.size(buttonSize),
+        )
+      }
+    }
     PlayerButton.NONE -> { /* Do nothing */
     }
   }

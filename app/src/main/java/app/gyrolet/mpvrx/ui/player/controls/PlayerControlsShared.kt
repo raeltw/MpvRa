@@ -493,7 +493,7 @@ fun RenderPlayerButton(
               modifier = Modifier.size(20.dp),
             )
             Text(
-              text = String.format("%.0f%%", currentZoom * 100),
+              text = String.format("%.1f%%", currentZoom * 100),
               maxLines = 1,
               style = MaterialTheme.typography.bodyMedium,
             )

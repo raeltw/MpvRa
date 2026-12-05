@@ -102,6 +102,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
+import app.gyrolet.mpvrx.preferences.v43_zoom
 
 private enum class BackgroundPlaybackStartResult {
   Started,
@@ -2621,15 +2622,21 @@ class PlayerActivity :
       trackSelector.onFileLoaded(hasState)
 
       // Apply default zoom only if there's no saved state
-      if (!hasState) {
-        withContext(Dispatchers.Main) {
-          val zoomPreference = playerPreferences.defaultVideoZoom.get()
-          MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
-          viewModel.setVideoZoom(zoomPreference)
-        }
-      }
+      //if (!hasState) {
+      //  withContext(Dispatchers.Main) {
+      //    // 第一次開影片 都是滿版
+      //    // val zoomPreference = playerPreferences.defaultVideoZoom.get()
+      //    val zoomPreference = v43_zoom
+      //    MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
+      //    viewModel.setVideoZoom(zoomPreference)
+      //  }
+      //}
 
       withContext(Dispatchers.Main) {
+        val zoomPreference = playerPreferences.getVideoZoomPref(fileName).get()
+        MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
+        viewModel.setVideoZoom(zoomPreference)
+
         val panXPreference = playerPreferences.getVideoPanXPref(fileName).get()
         val panYPreference = playerPreferences.getVideoPanYPref(fileName).get()
         viewModel.setVideoPan(panXPreference, panYPreference)

@@ -12,6 +12,18 @@ import app.gyrolet.mpvrx.ui.player.screenshot.ScreenshotFormat
 import app.gyrolet.mpvrx.ui.player.VideoAspect
 import app.gyrolet.mpvrx.ui.player.VideoOpenAnimation
 
+//261205 我的預設比例
+//4:3
+const val v43_zoom = -0.02f
+const val v43_pan_x = 0f
+const val v43_pan_y = 0f
+
+//16:9
+const val v169_zoom = -0.056f
+const val v169_pan_x = -0.014f
+const val v169_pan_y = 0f
+
+
 enum class IntroSegmentProvider(
   val displayName: String,
   val sourceKey: String,
@@ -77,15 +89,31 @@ class PlayerPreferences(
   val playerTimeToDisappear = preferenceStore.getInt("player_time_to_disappear", 4000)
   val clockFormat = preferenceStore.getEnum("player_clock_format", PlayerClockFormat.SYSTEM)
 
-  val defaultVideoZoom = preferenceStore.getFloat("default_video_zoom", -0.02f)
-  val defaultVideoPanX = preferenceStore.getFloat("default_video_pan_x", 0f)
-  val defaultVideoPanY = preferenceStore.getFloat("default_video_pan_y", 0f)
+  val defaultVideoZoom = preferenceStore.getFloat("default_video_zoom", v43_zoom)
+  val defaultVideoPanX = preferenceStore.getFloat("default_video_pan_x", v43_pan_x)
+  val defaultVideoPanY = preferenceStore.getFloat("default_video_pan_y", v43_pan_y)
 
+  // 第一次開影片 都是滿版
+  //preferenceStore.getFloat("video_pan_x_${mediaKey.hashCode()}", defaultVideoPanX.get())
   fun getVideoPanXPref(mediaKey: String) =
-    preferenceStore.getFloat("video_pan_x_${mediaKey.hashCode()}", defaultVideoPanX.get())
+    preferenceStore.getFloat("video_pan_x_${mediaKey.hashCode()}", v43_pan_x)
 
+  //preferenceStore.getFloat("video_pan_y_${mediaKey.hashCode()}", defaultVideoPanY.get())
   fun getVideoPanYPref(mediaKey: String) =
-    preferenceStore.getFloat("video_pan_y_${mediaKey.hashCode()}", defaultVideoPanY.get())
+    preferenceStore.getFloat("video_pan_y_${mediaKey.hashCode()}", v43_pan_y)
+
+  fun getVideoZoomPref(mediaKey: String) =
+    preferenceStore.getFloat("video_zoom_${mediaKey.hashCode()}", v43_zoom)
+
+  //清除所有已儲存的位置
+  fun clearAllSavedVideoPans() {
+    preferenceStore.getAll().keys
+      .filter { it.startsWith("video_zoom_") || it.startsWith("video_pan_x_") || it.startsWith("video_pan_y_") }
+      .forEach { key -> preferenceStore.getFloat(key, 0f).delete() }
+    defaultVideoZoom.delete()
+    defaultVideoPanX.delete()
+    defaultVideoPanY.delete()
+  }
 
   val panAndZoomEnabled = preferenceStore.getBoolean("pan_and_zoom_enabled", false)
 

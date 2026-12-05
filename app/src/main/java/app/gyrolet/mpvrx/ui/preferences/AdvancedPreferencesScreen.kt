@@ -88,6 +88,7 @@ object AdvancedPreferencesScreen : Screen {
     val foldersPreferences = koinInject<FoldersPreferences>()
     val subtitlesPreferences = koinInject<SubtitlesPreferences>()
     val scope = rememberCoroutineScope()
+    val playerPreferences = koinInject<app.gyrolet.mpvrx.preferences.PlayerPreferences>()
     var showImportDialog by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     var importStats by remember { mutableStateOf<SettingsManager.ImportStats?>(null) }
@@ -485,6 +486,8 @@ object AdvancedPreferencesScreen : Screen {
                 },
               )
 
+              //261205 拿掉 yt-dlp
+              /*
               PreferenceDivider()
 
               Preference(
@@ -506,6 +509,7 @@ object AdvancedPreferencesScreen : Screen {
                   backStack.add(YtdlpSettingsScreen)
                 },
               )
+              */
             }
           }
           
@@ -575,6 +579,7 @@ object AdvancedPreferencesScreen : Screen {
                   stringResource(R.string.pref_advanced_clear_playback_history_confirm_subtitle),
                   onConfirm = {
                     scope.launch(Dispatchers.IO) {
+                      playerPreferences.clearAllSavedVideoPans()
                       runCatching {
                         mpvrxDatabase.videoDataDao().clearAllPlaybackStates()
                         RecentlyPlayedOps.clearAll()

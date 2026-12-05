@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.R
 import app.gyrolet.mpvrx.preferences.PlayerPreferences
+import app.gyrolet.mpvrx.preferences.*
 import app.gyrolet.mpvrx.preferences.preference.collectAsState
 import app.gyrolet.mpvrx.presentation.components.PlayerSheet
 import app.gyrolet.mpvrx.presentation.components.SliderItem
@@ -93,6 +94,9 @@ fun VideoZoomSheet(
 
   LaunchedEffect(zoom) {
     currentOnSetVideoZoom(zoom)
+    if (isLoaded && mediaKey.isNotBlank()) {
+      playerPreferences.getVideoZoomPref(mediaKey).set(zoom)
+    }
   }
 
   LaunchedEffect(panX) {
@@ -134,9 +138,9 @@ fun VideoZoomSheet(
         playerPreferences.defaultVideoPanY.set(panY)
       },
       onReset = {
-        zoom = -0.02f
-        panX = 0f
-        panY = 0f
+        zoom = v43_zoom
+        panX = v43_pan_x
+        panY = v43_pan_y
         onResetVideoPan()
       },
       onPanAndZoomToggle = { enabled ->
@@ -171,8 +175,8 @@ private fun ZoomVideoSheet(
   onPanAndZoomToggle: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val isDefault = zoom == defaultZoom && panX == defaultPanX && panY == defaultPanY
-  val isZero = zoom == -0.02f && panX == 0f && panY == 0f
+  //val isDefault = zoom == defaultZoom && panX == defaultPanX && panY == defaultPanY
+  //val isZero = zoom == -0.02f && panX == 0f && panY == 0f
 
   Column(
     modifier =
@@ -200,7 +204,7 @@ private fun ZoomVideoSheet(
           style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-          text = "%.2fx".format(zoom),
+          text = "%.3fx".format(zoom),
           style = MaterialTheme.typography.bodyMedium,
         )
       }
@@ -508,24 +512,45 @@ private fun ZoomVideoSheet(
       */
 
       // Action buttons
+// Action buttons
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         OutlinedButton(
           onClick = onSetAsDefault,
-          enabled = !isDefault,
           modifier = Modifier.weight(1f),
         ) {
-          Text(stringResource(R.string.set_as_default), style = MaterialTheme.typography.labelMedium)
+          Text("Save", style = MaterialTheme.typography.labelMedium)
+        }
+
+        OutlinedButton(
+          onClick = {
+            onZoomChange(defaultZoom)
+            onPanXChange(defaultPanX)
+            onPanYChange(defaultPanY)
+          },
+          modifier = Modifier.weight(1f),
+        ) {
+          Text("Load", style = MaterialTheme.typography.labelMedium)
         }
 
         Button(
           onClick = onReset,
-          enabled = !isZero,
           modifier = Modifier.weight(1f),
         ) {
-          Text(stringResource(R.string.generic_reset), style = MaterialTheme.typography.labelMedium)
+          Text("4:3", style = MaterialTheme.typography.labelMedium)
+        }
+
+        Button(
+          onClick = {
+            onZoomChange(v169_zoom)
+            onPanXChange(v169_pan_x)
+            onPanYChange(v169_pan_y)
+          },
+          modifier = Modifier.weight(1f),
+        ) {
+          Text("16:9", style = MaterialTheme.typography.labelMedium)
         }
       }
     }

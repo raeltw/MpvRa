@@ -102,10 +102,11 @@ android {
 
     named("debug") {
       applicationIdSuffix = ".debug"
-      resValue("string", "app_name", "MpvRa-Debug")
+      val now = LocalDateTime.now()
+      val shortTime = now.format(DateTimeFormatter.ofPattern("HHmmss"))
+      resValue("string", "app_name", "MpvRa-$shortTime")
 
-      val buildTime = LocalDateTime.now()
-        .format(DateTimeFormatter.ofPattern("HH.mm.ss yy.MM.dd"))
+      val buildTime = now.format(DateTimeFormatter.ofPattern("HH.mm.ss yy.MM.dd"))
       versionNameSuffix = "-${getCommitCount()} ($buildTime)"
     }
   }

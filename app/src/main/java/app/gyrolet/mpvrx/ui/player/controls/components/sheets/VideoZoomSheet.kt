@@ -116,7 +116,7 @@ fun VideoZoomSheet(
   PlayerSheet(
     onDismissRequest = onDismissRequest,
     customMaxWidth = 420.dp, // 原本橫屏是 640.dp，改窄成約一半
-    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
     androidx.compose.runtime.CompositionLocalProvider(
       androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
@@ -186,7 +186,7 @@ private fun ZoomVideoSheet(
         .padding(vertical = MaterialTheme.spacing.medium),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
-    // Zoom slider with +/- buttons
+// Zoom slider with +/- buttons
     val haptic = LocalHapticFeedback.current
     Column(
       modifier = Modifier
@@ -212,28 +212,9 @@ private fun ZoomVideoSheet(
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // 261206 bar/dot的間距
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        // 左側：點靠最左對齊 (-0.01x)
-        Box(
-          contentAlignment = Alignment.CenterStart,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = zoom > -1f) {
-              val newZoom = (zoom - 0.01f).coerceAtLeast(-1f)
-              onZoomChange(newZoom)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
-        ) {
-          Box(
-            modifier = Modifier
-              .size(8.dp)
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (zoom > -1f) 0.9f else 0.25f)),
-          )
-        }
-
         Slider(
           value = zoom,
           onValueChange = onZoomChange,
@@ -255,24 +236,51 @@ private fun ZoomVideoSheet(
           },
         )
 
-        // 右側：點靠最右對齊 (+0.01x)
-        Box(
-          contentAlignment = Alignment.CenterEnd,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = zoom < 3f) {
-              val newZoom = (zoom + 0.01f).coerceAtMost(3f)
-              onZoomChange(newZoom)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
+        // 右側：-0.01x 與 +0.01x 並排
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          // 261206 dot/dot的間距
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Box(
+            contentAlignment = Alignment.CenterEnd,
             modifier = Modifier
-              .size(8.dp)
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
               .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (zoom < 3f) 0.9f else 0.25f)),
-          )
+              .clickable(enabled = zoom > -1f) {
+                val newZoom = (zoom - 0.01f).coerceAtLeast(-1f)
+                onZoomChange(newZoom)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (zoom > -1f) 0.9f else 0.25f)),
+            )
+          }
+
+          Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
+              .clip(CircleShape)
+              .clickable(enabled = zoom < 3f) {
+                val newZoom = (zoom + 0.01f).coerceAtMost(3f)
+                onZoomChange(newZoom)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (zoom < 3f) 0.9f else 0.25f)),
+            )
+          }
         }
       }
     }
@@ -302,28 +310,9 @@ private fun ZoomVideoSheet(
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // 261206 bar/dot的間距
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        // 左側 (-0.01)
-        Box(
-          contentAlignment = Alignment.CenterStart,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = panX > -0.5f) {
-              val newPanX = (panX - 0.002f).coerceAtLeast(-0.5f)
-              onPanXChange(newPanX)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
-        ) {
-          Box(
-            modifier = Modifier
-              .size(8.dp)
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (panX > -0.5f) 0.9f else 0.25f)),
-          )
-        }
-
         Slider(
           value = panX,
           onValueChange = onPanXChange,
@@ -345,29 +334,56 @@ private fun ZoomVideoSheet(
           },
         )
 
-        // 右側 (+0.01)
-        Box(
-          contentAlignment = Alignment.CenterEnd,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = panX < 1f) {
-              val newPanX = (panX + 0.002f).coerceAtMost(1f)
-              onPanXChange(newPanX)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
+        // 右側：-0.002 與 +0.002 並排
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          // 261206 dot/dot的間距
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Box(
+            contentAlignment = Alignment.CenterEnd,
             modifier = Modifier
-              .size(8.dp)
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
               .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (panX < 1f) 0.9f else 0.25f)),
-          )
+              .clickable(enabled = panX > -0.5f) {
+                val newPanX = (panX - 0.002f).coerceAtLeast(-0.5f)
+                onPanXChange(newPanX)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (panX > -0.5f) 0.9f else 0.25f)),
+            )
+          }
+
+          Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
+              .clip(CircleShape)
+              .clickable(enabled = panX < 0.5f) {
+                val newPanX = (panX + 0.002f).coerceAtMost(0.5f)
+                onPanXChange(newPanX)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (panX < 0.5f) 0.9f else 0.25f)),
+            )
+          }
         }
       }
     }
 
-// Video Pan Y slider
+    // Video Pan Y slider
     Column(
       modifier = Modifier
         .fillMaxWidth()
@@ -394,26 +410,6 @@ private fun ZoomVideoSheet(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        // 左側 (-0.002)
-        Box(
-          contentAlignment = Alignment.CenterStart,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = panY > -0.5f) {
-              val newPanY = (panY - 0.002f).coerceAtLeast(-0.5f)
-              onPanYChange(newPanY)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
-        ) {
-          Box(
-            modifier = Modifier
-              .size(8.dp)
-              .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (panY > -0.5f) 0.9f else 0.25f)),
-          )
-        }
-
         Slider(
           value = panY,
           onValueChange = onPanYChange,
@@ -435,27 +431,55 @@ private fun ZoomVideoSheet(
           },
         )
 
-        // 右側 (+0.002)
-        Box(
-          contentAlignment = Alignment.CenterEnd,
-          modifier = Modifier
-            .size(width = 12.dp, height = 32.dp)
-            .clip(CircleShape)
-            .clickable(enabled = panY < 1f) {
-              val newPanY = (panY + 0.002f).coerceAtMost(1f)
-              onPanYChange(newPanY)
-              haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
+        // 右側：-0.002 與 +0.002 並排
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          // 261206 dot/dot的間距
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Box(
+            contentAlignment = Alignment.CenterEnd,
             modifier = Modifier
-              .size(8.dp)
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
               .clip(CircleShape)
-              .background(Color.White.copy(alpha = if (panY < 1f) 0.9f else 0.25f)),
-          )
+              .clickable(enabled = panY > -0.5f) {
+                val newPanY = (panY - 0.002f).coerceAtLeast(-0.5f)
+                onPanYChange(newPanY)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (panY > -0.5f) 0.9f else 0.25f)),
+            )
+          }
+
+          Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = Modifier
+              // 261206 感應範圍
+              .size(width = 18.dp, height = 32.dp)
+              .clip(CircleShape)
+              .clickable(enabled = panY < 0.5f) {
+                val newPanY = (panY + 0.002f).coerceAtMost(0.5f)
+                onPanYChange(newPanY)
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+              },
+          ) {
+            Box(
+              modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = if (panY < 0.5f) 0.9f else 0.25f)),
+            )
+          }
         }
       }
     }
+
 
     HorizontalDivider(
       modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
@@ -515,7 +539,8 @@ private fun ZoomVideoSheet(
 // Action buttons
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // 261206 bar/dot的間距
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         OutlinedButton(
           onClick = onSetAsDefault,

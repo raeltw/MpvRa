@@ -75,73 +75,75 @@ fun PlaybackSpeedSheet(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  PlayerSheet(onDismissRequest = onDismissRequest) {
-    Column(
-      modifier
-        .verticalScroll(rememberScrollState())
-        .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+  ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
     ) {
-      
-      // Slider and +/- Buttons
-
-        
-      // Speed Label and Value
       Column(
+        modifier
+          .verticalScroll(rememberScrollState())
+          .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+      ) {
+        // Speed Label and Value
+        Column(
           modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
           horizontalAlignment = Alignment.CenterHorizontally
-      ) {
+        ) {
           Text(text = stringResource(R.string.player_sheets_speed_slider_label), style = MaterialTheme.typography.bodyMedium)
           Text(
-              text = "${speed.toFixed(2)}x", 
-              style = MaterialTheme.typography.headlineMedium,
-              fontWeight = FontWeight.Bold
+            text = "${speed.toFixed(2)}x",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
           )
-      }
-
-      // Slider and +/- Buttons
-      Row(
-        modifier =
-          Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.medium),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-      ) {
-         RepeatingIconButton(
-           onClick = { onSpeedChange((speed - 0.05f).coerceAtLeast(0.05f)) },
-           modifier = Modifier.size(40.dp)
-        ) {
-           Icon(Icons.Default.Remove, null, modifier = Modifier.size(24.dp))
         }
+
+        // Slider and +/- Buttons
+        Row(
+          modifier =
+            Modifier
+              .fillMaxWidth()
+              .padding(horizontal = MaterialTheme.spacing.medium),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        ) {
+          RepeatingIconButton(
+            onClick = { onSpeedChange((speed - 0.05f).coerceAtLeast(0.05f)) },
+            modifier = Modifier.size(40.dp)
+          ) {
+            Icon(Icons.Default.Remove, null, modifier = Modifier.size(24.dp))
+          }
 
           Slider(
             value = speed,
             onValueChange = {
-                // Snap to nearest 0.05
-               val snapped = (it * 20).roundToInt() / 20f
-               onSpeedChange(snapped)
+              // Snap to nearest 0.05
+              val snapped = (it * 20).roundToInt() / 20f
+              onSpeedChange(snapped)
             },
             valueRange = 0.1f..4.0f,
             modifier = Modifier.weight(1f)
           )
-          
-        RepeatingIconButton(
-           onClick = { onSpeedChange((speed + 0.05f).coerceAtMost(4.0f)) },
-           modifier = Modifier.size(40.dp)
-        ) {
-           Icon(Icons.Default.Add, null, modifier = Modifier.size(24.dp))
-        }
-      }
 
-      // Chips and Add/Remove Button
-      Row(
+          RepeatingIconButton(
+            onClick = { onSpeedChange((speed + 0.05f).coerceAtMost(4.0f)) },
+            modifier = Modifier.size(40.dp)
+          ) {
+            Icon(Icons.Default.Add, null, modifier = Modifier.size(24.dp))
+          }
+        }
+
+        // Chips and Add/Remove Button
+        Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
-      ) {
+        ) {
           val defaultPresets = remember {
-            listOf(0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f, 3.5f, 4.0f)
+            listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f)
           }
 
           LazyRow(
@@ -151,110 +153,111 @@ fun PlaybackSpeedSheet(
           ) {
             items(speedPresets) { presetSpeed ->
               val isDefault = defaultPresets.any { kotlin.math.abs(it - presetSpeed) < 0.001f }
-              
+
               FilterChip(
                 selected = kotlin.math.abs(presetSpeed - speed) < 0.01f,
                 onClick = { onSpeedChange(presetSpeed) },
                 label = { Text("${presetSpeed.toFixed(2)}") },
                 leadingIcon = null,
                 colors = if (!isDefault) {
-                    androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        labelColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
+                  androidx.compose.material3.FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    labelColor = MaterialTheme.colorScheme.onTertiaryContainer
+                  )
                 } else {
-                    androidx.compose.material3.FilterChipDefaults.filterChipColors()
+                  androidx.compose.material3.FilterChipDefaults.filterChipColors()
                 }
               )
             }
           }
 
-            // Add / Remove Preset Buttons
-            val buttonModifier = Modifier
-                .height(32.dp)
-                .width(110.dp)
-            
-            val isCurrentSpeedSaved = speedPresets.any { kotlin.math.abs(it - speed) < 0.001f }
-            val isDefaultPreset = defaultPresets.any { kotlin.math.abs(it - speed) < 0.001f }
+          // Add / Remove Preset Buttons
+          val buttonModifier = Modifier
+            .height(32.dp)
+            .width(110.dp)
 
-            if (isCurrentSpeedSaved) {
-                if (!isDefaultPreset) {
-                     Button(
-                        onClick = { onRemoveSpeedPreset(speed) },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        modifier = buttonModifier
-                    ) {
-                       Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
-                       Text("Remove")
-                    }
-                }
-            } else {
-                 Button(
-                    onClick = { onAddSpeedPreset(speed) },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                    modifier = buttonModifier
-                ) {
-                  Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
-                  Text("Add")
-                }
+          val isCurrentSpeedSaved = speedPresets.any { kotlin.math.abs(it - speed) < 0.001f }
+          val isDefaultPreset = defaultPresets.any { kotlin.math.abs(it - speed) < 0.001f }
+
+          if (isCurrentSpeedSaved) {
+            if (!isDefaultPreset) {
+              Button(
+                onClick = { onRemoveSpeedPreset(speed) },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                modifier = buttonModifier
+              ) {
+                Icon(Icons.Default.Remove, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+                Text("Remove")
+              }
             }
-      }
+          } else {
+            Button(
+              onClick = { onAddSpeedPreset(speed) },
+              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+              modifier = buttonModifier
+            ) {
+              Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp).padding(end = 4.dp))
+              Text("Add")
+            }
+          }
+        }
 
-      ProvidePreferenceLocals {
-        val audioPreferences = koinInject<AudioPreferences>()
-        
-        // Audio Pitch Correction
-        val pitchCorrection by audioPreferences.audioPitchCorrection.collectAsState()
-        
-        SwitchPreference(
+        ProvidePreferenceLocals {
+          val audioPreferences = koinInject<AudioPreferences>()
+
+          // Audio Pitch Correction
+          val pitchCorrection by audioPreferences.audioPitchCorrection.collectAsState()
+
+          SwitchPreference(
             value = pitchCorrection,
             onValueChange = { newValue ->
-                audioPreferences.audioPitchCorrection.set(newValue)
-                MPVLib.setPropertyBoolean("audio-pitch-correction", newValue)
+              audioPreferences.audioPitchCorrection.set(newValue)
+              MPVLib.setPropertyBoolean("audio-pitch-correction", newValue)
             },
             title = {
-                Text(
-                    text = stringResource(id = R.string.pref_audio_pitch_correction_title),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
+              Text(
+                text = stringResource(id = R.string.pref_audio_pitch_correction_title),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+              )
             },
             summary = {
-                Text(
-                    text = stringResource(id = R.string.pref_audio_pitch_correction_summary),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+              Text(
+                text = stringResource(id = R.string.pref_audio_pitch_correction_summary),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
             },
             switchModifier = Modifier.scale(0.8f)
-        )
-
-      }
-
-      Row(
-        modifier =
-          Modifier
-            .padding(horizontal = MaterialTheme.spacing.medium),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
-      ) {
-        Button(
-          modifier = Modifier.weight(1f),
-          onClick = { onMakeDefault(speed) },
-        ) {
-          Text(text = stringResource(id = R.string.player_sheets_speed_make_default))
+          )
         }
-        Button(onClick = {
+
+        Row(
+          modifier =
+            Modifier
+              .padding(horizontal = MaterialTheme.spacing.medium),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+        ) {
+          Button(
+            modifier = Modifier.weight(1f),
+            onClick = { onMakeDefault(speed) },
+          ) {
+            Text(text = stringResource(id = R.string.player_sheets_speed_make_default))
+          }
+          Button(onClick = {
             onResetDefault()
             onResetPresets()
             onSpeedChange(1.0f)
-        }) {
-          Text(text = stringResource(id = R.string.generic_reset))
+          }) {
+            Text(text = stringResource(id = R.string.generic_reset))
+          }
         }
       }
     }
   }
 }
+
 
 fun Float.toFixed(precision: Int = 1): Float {
   val factor = 10.0f.pow(precision)

@@ -50,57 +50,64 @@ fun AudioTracksSheet(
   val audioPreferences = koinInject<AudioPreferences>()
   val audioChannels by audioPreferences.audioChannels.collectAsState()
 
-  PlayerSheet(onDismissRequest) {
-    Column(modifier) {
-      AddTrackRow(
-        stringResource(R.string.player_sheets_add_ext_audio),
-        onAddAudioTrack,
-        actions = {
-          IconButton(onClick = onOpenDelayPanel) {
-            Icon(Icons.Default.AvTimer, null)
-          }
-        },
-      )
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+  ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+    ) {
+      Column(modifier) {
+        AddTrackRow(
+          stringResource(R.string.player_sheets_add_ext_audio),
+          onAddAudioTrack,
+          actions = {
+            IconButton(onClick = onOpenDelayPanel) {
+              Icon(Icons.Default.AvTimer, null)
+            }
+          },
+        )
 
-      LazyColumn {
-        items(tracks) {
-          AudioTrackRow(
-            title = getTrackTitle(it),
-            isSelected = it.isSelected,
-            onClick = { onSelect(it) },
-          )
-        }
-        item {
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(MaterialTheme.spacing.medium),
-          ) {
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-            Text(
-              text = stringResource(id = R.string.pref_audio_channels),
-              style = MaterialTheme.typography.titleMedium,
-              color = MaterialTheme.colorScheme.primary,
+        LazyColumn {
+          items(tracks) {
+            AudioTrackRow(
+              title = getTrackTitle(it),
+              isSelected = it.isSelected,
+              onClick = { onSelect(it) },
             )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.smaller))
-            LazyRow(
-              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+          }
+          item {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(MaterialTheme.spacing.medium),
             ) {
-              items(AudioChannels.entries) {
-                FilterChip(
-                  selected = audioChannels == it,
-                  onClick = {
-                    audioPreferences.audioChannels.set(it)
-                    if (it == AudioChannels.ReverseStereo) {
-                      MPVLib.setPropertyString(AudioChannels.AutoSafe.property, AudioChannels.AutoSafe.value)
-                    } else {
-                      MPVLib.setPropertyString(AudioChannels.ReverseStereo.property, "")
-                    }
-                    MPVLib.setPropertyString(it.property, it.value)
-                  },
-                  label = { Text(text = stringResource(id = it.title)) },
-                  leadingIcon = null,
-                )
+              Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+              Text(
+                text = stringResource(id = R.string.pref_audio_channels),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+              )
+              Spacer(modifier = Modifier.height(MaterialTheme.spacing.smaller))
+              LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+              ) {
+                items(AudioChannels.entries) {
+                  FilterChip(
+                    selected = audioChannels == it,
+                    onClick = {
+                      audioPreferences.audioChannels.set(it)
+                      if (it == AudioChannels.ReverseStereo) {
+                        MPVLib.setPropertyString(AudioChannels.AutoSafe.property, AudioChannels.AutoSafe.value)
+                      } else {
+                        MPVLib.setPropertyString(AudioChannels.ReverseStereo.property, "")
+                      }
+                      MPVLib.setPropertyString(it.property, it.value)
+                    },
+                    label = { Text(text = stringResource(id = it.title)) },
+                    leadingIcon = null,
+                  )
+                }
               }
             }
           }

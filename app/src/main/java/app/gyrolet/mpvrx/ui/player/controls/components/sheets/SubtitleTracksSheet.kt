@@ -112,7 +112,7 @@ fun SubtitlesSheet(
       "Lithuanian", "Malay", "Malayalam", "Marathi", "Norwegian", "Persian",
       "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Serbian",
       "Slovak", "Slovenian", "Spanish", "Swahili", "Swedish", "Tamil",
-      "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese"
+      "Telugu", "Thai", "Turkish", "Ukrainian", "Urdu", "Vietnamese",
     )
   }
 
@@ -172,158 +172,182 @@ fun SubtitlesSheet(
                     showLanguagePicker = null
                     langSearch = ""
                   }
-                  .padding(MaterialTheme.spacing.medium)
+                  .padding(MaterialTheme.spacing.medium),
               )
             }
             if (languagesToShow.isEmpty()) {
-              item { Text("No languages found", color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(MaterialTheme.spacing.medium)) }
+              item {
+                Text(
+                  "No languages found",
+                  color = MaterialTheme.colorScheme.outline,
+                  modifier = Modifier.padding(MaterialTheme.spacing.medium),
+                )
+              }
             }
           }
         }
       },
       confirmButton = {
-        androidx.compose.material3.TextButton(onClick = {
-          showLanguagePicker = null
-          langSearch = ""
-        }) {
+        androidx.compose.material3.TextButton(
+          onClick = {
+            showLanguagePicker = null
+            langSearch = ""
+          },
+        ) {
           Text("Cancel")
         }
-      }
+      },
     )
   }
 
-  PlayerSheet(onDismissRequest) {
-    Column(modifier) {
-      AddTrackRow(
-        stringResource(R.string.player_sheets_add_ext_sub),
-        onAddSubtitle,
-        actions = {
-          // 261205
-          // 拿掉字幕線上搜尋
-          //IconButton(onClick = onOpenOnlineSearch) {
-          //  Icon(Icons.Default.Search, null)
-          //}
-          if (isOnlineProvider && aiEnabled && realtimeSubsEnabled) {
-            IconButton(onClick = onGenerateSubtitle) {
-              Icon(Icons.Default.Subtitles, "Generate subtitles")
+  PlayerSheet(
+    onDismissRequest = onDismissRequest,
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+  ) {
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+    ) {
+      Column(modifier) {
+        AddTrackRow(
+          stringResource(R.string.player_sheets_add_ext_sub),
+          onAddSubtitle,
+          actions = {
+            // 261205
+            // 拿掉字幕線上搜尋
+            //IconButton(onClick = onOpenOnlineSearch) {
+            //  Icon(Icons.Default.Search, null)
+            //}
+            if (isOnlineProvider && aiEnabled && realtimeSubsEnabled) {
+              IconButton(onClick = onGenerateSubtitle) {
+                Icon(Icons.Default.Subtitles, "Generate subtitles")
+              }
             }
-          }
-          IconButton(onClick = onOpenSubtitleSettings) {
-            Icon(Icons.Default.Palette, null)
-          }
-          IconButton(onClick = onOpenSubtitleDelay) {
-            Icon(Icons.Default.AvTimer, null)
-          }
-        },
-      )
+            IconButton(onClick = onOpenSubtitleSettings) {
+              Icon(Icons.Default.Palette, null)
+            }
+            IconButton(onClick = onOpenSubtitleDelay) {
+              Icon(Icons.Default.AvTimer, null)
+            }
+          },
+        )
 
-      if (aiEnabled && isTranslating) {
-        Column(
-          modifier = Modifier.padding(start = MaterialTheme.spacing.medium, end = MaterialTheme.spacing.medium, top = MaterialTheme.spacing.small),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
-        ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+        if (aiEnabled && isTranslating) {
+          Column(
+            modifier = Modifier.padding(
+              start = MaterialTheme.spacing.medium,
+              end = MaterialTheme.spacing.medium,
+              top = MaterialTheme.spacing.small,
+            ),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
           ) {
-            Text(
-              "${translationStatus.ifBlank { "Translating" }} ${translatingTrackName}... ${(translationProgress * 100).toInt()}%",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.weight(1f),
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            FilledTonalIconButton(
-              onClick = onCancelTranslation,
-              modifier = Modifier.size(36.dp),
-              colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-              ),
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.fillMaxWidth(),
             ) {
-              Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = "Cancel translation",
-                modifier = Modifier.size(20.dp),
+              Text(
+                "${translationStatus.ifBlank { "Translating" }} ${translatingTrackName}... ${(translationProgress * 100).toInt()}%",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
               )
-            }
-          }
-          LinearProgressIndicator(
-            progress = { translationProgress },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-      }
-
-      if (aiEnabled && isGeneratingSubtitles) {
-        androidx.compose.foundation.layout.Column(
-          modifier = Modifier.padding(MaterialTheme.spacing.medium),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)
-        ) {
-          Text(
-            "${subtitleGenerationStatus.ifBlank { "Generating subtitles" }}... ${(subtitleGenerationProgress * 100).toInt()}%",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary
-          )
-          LinearProgressIndicator(
-            progress = { subtitleGenerationProgress },
-            modifier = Modifier.fillMaxWidth(),
-          )
-        }
-      }
-
-      LazyColumn {
-        items(items) { item ->
-          when (item) {
-            is SubtitleItem.Track -> {
-              val track = item.node
-              SubtitleTrackRow(
-                title = getTrackTitle(track),
-                isSelected = isSubtitleSelected(track.id),
-                isExternal = track.external == true,
-                onToggle = { onToggleSubtitle(track.id) },
-                onRemove = { onRemoveSubtitle(track.id) },
-                onTranslate = {
-                  if (translationEnabled && isOnlineProvider) {
-                    if (configuredLanguages.size == 1) {
-                      val langName = codeToName[configuredLanguages.first()] ?: configuredLanguages.first()
-                      onTranslateSubtitle(track, langName)
-                    } else {
-                      showLanguagePicker = track
-                    }
-                  }
-                },
-                translationEnabled = translationEnabled && isOnlineProvider,
-                isCurrentlyTranslating = track.id == translatingTrackId,
-              )
-            }
-            is SubtitleItem.Header -> {
-              Row(
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+              FilledTonalIconButton(
+                onClick = onCancelTranslation,
+                modifier = Modifier.size(36.dp),
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                  containerColor = MaterialTheme.colorScheme.errorContainer,
+                  contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
               ) {
-                Text(
-                  text = item.title,
-                  style = MaterialTheme.typography.labelLarge,
-                  color = MaterialTheme.colorScheme.primary,
-                  fontWeight = FontWeight.Bold,
+                Icon(
+                  imageVector = Icons.Default.Close,
+                  contentDescription = "Cancel translation",
+                  modifier = Modifier.size(20.dp),
                 )
               }
             }
-            SubtitleItem.Divider -> {
-              HorizontalDivider(
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.small),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-              )
-            }
+            LinearProgressIndicator(
+              progress = { translationProgress },
+              modifier = Modifier.fillMaxWidth(),
+            )
           }
         }
-        item {
-          Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+        if (aiEnabled && isGeneratingSubtitles) {
+          androidx.compose.foundation.layout.Column(
+            modifier = Modifier.padding(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+          ) {
+            Text(
+              "${subtitleGenerationStatus.ifBlank { "Generating subtitles" }}... ${(subtitleGenerationProgress * 100).toInt()}%",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.primary,
+            )
+            LinearProgressIndicator(
+              progress = { subtitleGenerationProgress },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
+
+        LazyColumn {
+          items(items) { item ->
+            when (item) {
+              is SubtitleItem.Track -> {
+                val track = item.node
+                SubtitleTrackRow(
+                  title = getTrackTitle(track),
+                  isSelected = isSubtitleSelected(track.id),
+                  isExternal = track.external == true,
+                  onToggle = { onToggleSubtitle(track.id) },
+                  onRemove = { onRemoveSubtitle(track.id) },
+                  onTranslate = {
+                    if (translationEnabled && isOnlineProvider) {
+                      if (configuredLanguages.size == 1) {
+                        val langName = codeToName[configuredLanguages.first()] ?: configuredLanguages.first()
+                        onTranslateSubtitle(track, langName)
+                      } else {
+                        showLanguagePicker = track
+                      }
+                    }
+                  },
+                  translationEnabled = translationEnabled && isOnlineProvider,
+                  isCurrentlyTranslating = track.id == translatingTrackId,
+                )
+              }
+
+              is SubtitleItem.Header -> { 
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.extraSmall),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                  )
+                }
+              }
+
+              SubtitleItem.Divider -> {
+                HorizontalDivider(
+                  modifier = Modifier.padding(
+                    horizontal = MaterialTheme.spacing.medium,
+                    vertical = MaterialTheme.spacing.small,
+                  ),
+                  color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                )
+              }
+            }
+          }
+          item {
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+          }
         }
       }
     }
@@ -352,14 +376,14 @@ fun SubtitleTrackRow(
   ) {
     Checkbox(checked = isSelected, onCheckedChange = { onToggle() })
     Text(title, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
-    
+
     if (isCurrentlyTranslating) {
       androidx.compose.material3.CircularProgressIndicator(
         modifier = Modifier.size(MaterialTheme.spacing.large),
         strokeWidth = MaterialTheme.spacing.smaller,
       )
     }
-    
+
     if (isExternal) {
       if (translationEnabled) {
         IconButton(onClick = onTranslate) { Icon(Icons.Default.Translate, contentDescription = "Translate") }

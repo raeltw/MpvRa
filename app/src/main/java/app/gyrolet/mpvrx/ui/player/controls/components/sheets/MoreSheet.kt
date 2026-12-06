@@ -67,6 +67,8 @@ import `is`.xyz.mpv.MPVLib
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -343,62 +345,47 @@ fun TimePickerDialog(
   modifier: Modifier = Modifier,
   remainingTime: Int = 0,
 ) {
-  Dialog(
+  var minutesText by remember { mutableStateOf(if (remainingTime / 60 > 0) (remainingTime / 60).toString() else "") }
+  var secondsText by remember { mutableStateOf(if (remainingTime % 60 > 0) (remainingTime % 60).toString() else "") }
+
+  PlayerSheet(
     onDismissRequest = onDismissRequest,
-    properties = DialogProperties(usePlatformDefaultWidth = false),
+    customMaxWidth = 360.dp,
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
-    Surface(
-      shape = AppShapeScale.extraLarge,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
-      tonalElevation = 6.dp,
-      modifier = modifier
-          .width(360.dp)
-          .padding(MaterialTheme.spacing.medium),
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
     ) {
       Column(
-        modifier =
-          Modifier
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        modifier = modifier
+          .verticalScroll(rememberScrollState())
+          .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
       ) {
-        // Header
+// Header
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth()
+          horizontalAlignment = Alignment.CenterHorizontally,
+          modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-              text = stringResource(R.string.timer_title), // "Sleep Timer"
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-              text = stringResource(R.string.timer_picker_enter_timer),
-              style = MaterialTheme.typography.headlineSmall,
-              color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-
-        /* val state =
-          rememberTimePickerState(
-            remainingTime / 3600,
-            (remainingTime % 3600) / 60,
-            is24Hour = true,
+          Text(
+            text = stringResource(R.string.timer_title), // "Sleep Timer"
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
           )
-
-        TimeInput(state = state) */
-
-        //261205
-        //改成 分:秒
-        var minutesText by remember(remainingTime) {
-          mutableStateOf(if (remainingTime > 0) (remainingTime / 60).toString() else "")
+          Spacer(Modifier.height(8.dp))
+          Text(
+            text = if (remainingTime > 0) {
+              DateUtils.formatElapsedTime(remainingTime.toLong())
+            } else {
+              stringResource(R.string.timer_picker_enter_timer)
+            },
+            style = MaterialTheme.typography.headlineSmall,
+            color = if (remainingTime > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+          )
         }
-        var secondsText by remember(remainingTime) {
-          mutableStateOf(if (remainingTime > 0) String.format("%02d", remainingTime % 60) else "")
-        }
 
+// Custom Minutes : Seconds Input
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -406,27 +393,23 @@ fun TimePickerDialog(
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.material3.OutlinedTextField(
               value = minutesText,
-              onValueChange = { minutesText = it.filter { ch -> ch.isDigit() }.take(3) },
-              placeholder = {
-                Text(
-                  "00",
-                  style = MaterialTheme.typography.headlineLarge,
-                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                  modifier = Modifier.fillMaxWidth(),
-                )
+              onValueChange = { input ->
+                if (input.all { it.isDigit() } && input.length <= 3) {
+                  minutesText = input
+                }
               },
-              textStyle = MaterialTheme.typography.headlineLarge.copy(
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-              ),
               singleLine = true,
               keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+              ),
+              textStyle = MaterialTheme.typography.headlineMedium.copy(
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
               ),
               modifier = Modifier.width(96.dp),
             )
             Spacer(Modifier.height(4.dp))
             Text(
-              "分鐘",
+              text = "Minutes",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -434,84 +417,81 @@ fun TimePickerDialog(
 
           Text(
             text = ":",
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.padding(bottom = 20.dp),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(bottom = 18.dp),
           )
 
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.material3.OutlinedTextField(
               value = secondsText,
-              onValueChange = { secondsText = it.filter { ch -> ch.isDigit() }.take(2) },
-              placeholder = {
-                Text(
-                  "00",
-                  style = MaterialTheme.typography.headlineLarge,
-                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                  modifier = Modifier.fillMaxWidth(),
-                )
+              onValueChange = { input ->
+                if (input.all { it.isDigit() } && input.length <= 3) {
+                  secondsText = input
+                }
               },
-              textStyle = MaterialTheme.typography.headlineLarge.copy(
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-              ),
               singleLine = true,
               keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+              ),
+              textStyle = MaterialTheme.typography.headlineMedium.copy(
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
               ),
               modifier = Modifier.width(96.dp),
             )
             Spacer(Modifier.height(4.dp))
             Text(
-              "秒數",
+              text = "Seconds",
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
           }
         }
-        
+
         // Quick Presets
         Column(
-            horizontalAlignment = Alignment.Start,
-            modifier = Modifier.fillMaxWidth()
+          horizontalAlignment = Alignment.Start,
+          modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                "Quick Presets",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                sleepTimerPresets.forEach { minutes ->
-                    FilterChip(
-                        selected = false,
-                        onClick = { 
-                            onTimeSelect(minutes * 60)
-                            onDismissRequest()
-                        },
-                        label = { Text("${minutes}m") },
-                        leadingIcon = null,
-                    )
-                }
+          Text(
+            "Quick Presets",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+          )
+          FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            sleepTimerPresets.forEach { minutes ->
+              FilterChip(
+                selected = false,
+                onClick = {
+                  onTimeSelect(minutes * 60)
+                  onDismissRequest()
+                },
+                label = { Text("${minutes}m") },
+                leadingIcon = null,
+              )
             }
+          }
         }
 
-        // Actions
+// Actions
         Row(
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.fillMaxWidth(),
         ) {
           TextButton(onClick = {
-             onTimeSelect(0)
-             onDismissRequest()
+            onTimeSelect(0)
+            minutesText = ""
+            secondsText = ""
           }) {
-              Text(stringResource(id = R.string.generic_reset))
+            Text(stringResource(id = R.string.generic_reset))
           }
           Spacer(Modifier.weight(1f))
           Row(
-              horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
           ) {
             TextButton(onClick = onDismissRequest) {
               Text(stringResource(id = R.string.generic_cancel))
@@ -520,8 +500,10 @@ fun TimePickerDialog(
               onClick = {
                 val mins = minutesText.toIntOrNull() ?: 0
                 val secs = secondsText.toIntOrNull() ?: 0
-                onTimeSelect(mins * 60 + secs)
-                onDismissRequest()
+                val totalSeconds = mins * 60 + secs
+                onTimeSelect(totalSeconds)
+                minutesText = if (totalSeconds / 60 > 0) (totalSeconds / 60).toString() else ""
+                secondsText = if (totalSeconds % 60 > 0) (totalSeconds % 60).toString() else ""
               },
             ) {
               Text(stringResource(id = R.string.generic_ok))
@@ -531,7 +513,7 @@ fun TimePickerDialog(
       }
     }
   }
-  }
+}
 
 @Composable
 fun SectionHeaderWithInfo(

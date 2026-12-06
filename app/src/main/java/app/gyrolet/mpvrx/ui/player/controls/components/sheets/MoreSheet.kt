@@ -483,7 +483,8 @@ fun TimePickerDialog(
           modifier = Modifier.fillMaxWidth(),
         ) {
           TextButton(onClick = {
-            onTimeSelect(0)
+            //261206 reset 不管計時器有沒有在跑 只管方框清空
+            //onTimeSelect(0)
             minutesText = ""
             secondsText = ""
           }) {
@@ -504,6 +505,8 @@ fun TimePickerDialog(
                 onTimeSelect(totalSeconds)
                 minutesText = if (totalSeconds / 60 > 0) (totalSeconds / 60).toString() else ""
                 secondsText = if (totalSeconds % 60 > 0) (totalSeconds % 60).toString() else ""
+                //261206 ok 關閉視窗
+                onDismissRequest()
               },
             ) {
               Text(stringResource(id = R.string.generic_ok))

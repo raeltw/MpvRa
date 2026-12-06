@@ -236,7 +236,7 @@ private fun ZoomVideoSheet(
           },
         )
 
-        // 右側：-0.01x 與 +0.01x 並排
+        // 右側：-0.002x 與 +0.002x 並排
         Row(
           verticalAlignment = Alignment.CenterVertically,
           // 261206 dot/dot的間距
@@ -249,7 +249,7 @@ private fun ZoomVideoSheet(
               .size(width = 18.dp, height = 32.dp)
               .clip(CircleShape)
               .clickable(enabled = zoom > -1f) {
-                val newZoom = (zoom - 0.01f).coerceAtLeast(-1f)
+                val newZoom = (zoom - 0.002f).coerceAtLeast(-1f)
                 onZoomChange(newZoom)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               },
@@ -269,7 +269,7 @@ private fun ZoomVideoSheet(
               .size(width = 18.dp, height = 32.dp)
               .clip(CircleShape)
               .clickable(enabled = zoom < 3f) {
-                val newZoom = (zoom + 0.01f).coerceAtMost(3f)
+                val newZoom = (zoom + 0.002f).coerceAtMost(3f)
                 onZoomChange(newZoom)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
               },

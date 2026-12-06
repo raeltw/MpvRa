@@ -206,4 +206,9 @@ class PlayerPreferences(
 
   /** Global animation speed multiplier (0.5 = half speed, 2.0 = double speed). */
   val animationSpeed = preferenceStore.getFloat("animation_speed", 1.0f)
+
+  //261206 睡眠倒數
+  val sleepTimerEndTimeMs = preferenceStore.getLong("sleep_timer_end_time_ms", 0L)
+
 }
+

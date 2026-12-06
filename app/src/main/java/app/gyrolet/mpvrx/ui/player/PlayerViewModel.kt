@@ -718,6 +718,17 @@ class PlayerViewModel(
   )
 
   init {
+    //261206 睡眠倒數
+    val savedEndTime = playerPreferences.sleepTimerEndTimeMs.get()
+    if (savedEndTime > 0L) {
+      val remainingSecs = ((savedEndTime - System.currentTimeMillis()) / 1000L).toInt()
+      if (remainingSecs > 0) {
+        startTimer(remainingSecs)
+      } else {
+        playerPreferences.sleepTimerEndTimeMs.set(0L)
+      }
+    }
+
     // Single adaptive polling loop for playback position.
     //  1. An event-driven collect on MPVLib.propInt["time-pos"]
     //  2. This polling loop via MPVLib.getPropertyDouble("time-pos")
@@ -1380,11 +1391,17 @@ class PlayerViewModel(
   }
 
   // ==================== Timer ====================
-
+  //261206 睡眠倒數
   fun startTimer(seconds: Int) {
     timerJob?.cancel()
     _remainingTime.value = seconds
-    if (seconds < 1) return
+    if (seconds < 1) {
+      playerPreferences.sleepTimerEndTimeMs.set(0L)
+      return
+    }
+
+    val endTimeMs = System.currentTimeMillis() + seconds * 1000L
+    playerPreferences.sleepTimerEndTimeMs.set(endTimeMs)
 
     timerJob =
       viewModelScope.launch {
@@ -1392,6 +1409,7 @@ class PlayerViewModel(
           _remainingTime.value = time
           delay(1000)
         }
+        playerPreferences.sleepTimerEndTimeMs.set(0L)
         MPVLib.setPropertyBoolean("pause", true)
         showToast(host.context.getString(R.string.toast_sleep_timer_ended))
       }

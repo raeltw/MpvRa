@@ -69,6 +69,15 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -347,6 +356,8 @@ fun TimePickerDialog(
 ) {
   var minutesText by remember { mutableStateOf(if (remainingTime / 60 > 0) (remainingTime / 60).toString() else "") }
   var secondsText by remember { mutableStateOf(if (remainingTime % 60 > 0) (remainingTime % 60).toString() else "") }
+  var isMinutesFocused by remember { mutableStateOf(false) }
+  var isSecondsFocused by remember { mutableStateOf(false) }
 
   PlayerSheet(
     onDismissRequest = onDismissRequest,
@@ -380,7 +391,7 @@ fun TimePickerDialog(
             } else {
               stringResource(R.string.timer_picker_enter_timer)
             },
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             color = if (remainingTime > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
           )
         }
@@ -391,22 +402,45 @@ fun TimePickerDialog(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            androidx.compose.material3.OutlinedTextField(
-              value = minutesText,
-              onValueChange = { input ->
-                if (input.all { it.isDigit() } && input.length <= 3) {
-                  minutesText = input
-                }
-              },
-              singleLine = true,
-              keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
-              ),
-              textStyle = MaterialTheme.typography.headlineMedium.copy(
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-              ),
-              modifier = Modifier.width(96.dp),
-            )
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier
+                .padding(2.dp)
+                .width(88.dp)
+                .height(58.dp)
+                .background(
+                  color = if (isMinutesFocused) Color.Black.copy(alpha = 0.5f) else Color.Transparent,
+                  shape = RoundedCornerShape(8.dp),
+                )
+                .border(
+                  width = if (isMinutesFocused) 3.dp else 2.dp,
+                  color = MaterialTheme.colorScheme.outline,
+                  shape = RoundedCornerShape(8.dp),
+                ),
+            ) {
+              BasicTextField(
+                value = minutesText,
+                onValueChange = { input ->
+                  if (input.all { it.isDigit() } && input.length <= 3) {
+                    minutesText = input
+                  }
+                },
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                textStyle = MaterialTheme.typography.headlineLarge.copy(
+                  fontSize = 36.sp,
+                  //fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                ),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .onFocusChanged { isMinutesFocused = it.isFocused },
+              )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
               text = "Minutes",
@@ -417,27 +451,50 @@ fun TimePickerDialog(
 
           Text(
             text = ":",
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 18.dp),
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.padding(bottom = 28.dp),
           )
 
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            androidx.compose.material3.OutlinedTextField(
-              value = secondsText,
-              onValueChange = { input ->
-                if (input.all { it.isDigit() } && input.length <= 3) {
-                  secondsText = input
-                }
-              },
-              singleLine = true,
-              keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
-              ),
-              textStyle = MaterialTheme.typography.headlineMedium.copy(
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-              ),
-              modifier = Modifier.width(96.dp),
-            )
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier = Modifier
+                .padding(2.dp)
+                .width(88.dp)
+                .height(58.dp)
+                .background(
+                  color = if (isSecondsFocused) Color.Black.copy(alpha = 0.5f) else Color.Transparent,
+                  shape = RoundedCornerShape(8.dp),
+                )
+                .border(
+                  width = if (isSecondsFocused) 3.dp else 2.dp,
+                  color = MaterialTheme.colorScheme.outline,
+                  shape = RoundedCornerShape(8.dp),
+                ),
+            ) {
+              BasicTextField(
+                value = secondsText,
+                onValueChange = { input ->
+                  if (input.all { it.isDigit() } && input.length <= 3) {
+                    secondsText = input
+                  }
+                },
+                singleLine = true,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                textStyle = MaterialTheme.typography.headlineLarge.copy(
+                  fontSize = 36.sp,
+                  //fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                ),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .onFocusChanged { isSecondsFocused = it.isFocused },
+              )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
               text = "Seconds",

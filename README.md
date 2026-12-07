@@ -16,7 +16,30 @@
 先這樣 '261207
 
 
-## 以下不知道可不可以刪掉 就留著吧
+
+
+## This is the README I actually wrote
+
+Every branch had its own vibe, but none of them hit the sweet spot, so I just went ahead and modified one myself. It’s forked from 
+[mpvRx](https://github.com/Riteshp2001/mpvRx) 
+[v1.4.1-final](https://github.com/Riteshp2001/mpvRx/releases/tag/v1.4.1-final) 
+(I thought "final" meant no more new versions, so why the hell did a bunch more pop up later?).
+
+Anyway, I customized everything purely based on my own habits and preferences. No feature requests accepted—take it or leave it.
+
+I originally added a few custom buttons, but now I've crammed them all into the original functions. I only use these features anyway, so I'm not touching the rest.
+![](圖片/1818_0.jpg)
+
+Now this layout looks f***ing refreshing.
+![](圖片/1817_0.jpg)
+
+That's it for now. '261207
+
+
+
+
+## I don't know if this can be deleted, so I'll just leave it here
+
 
 ## Build
 

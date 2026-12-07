@@ -1400,6 +1400,16 @@ class PlayerViewModel(
       return
     }
 
+    //261207 按OK 等一秒 影片開始播放
+    if (_isMpvCoreReady.value) {
+      viewModelScope.launch {
+        delay(500L)
+        if (_isMpvCoreReady.value) {
+          MPVLib.setPropertyBoolean("pause", false)
+        }
+      }
+    }
+
     val endTimeMs = System.currentTimeMillis() + seconds * 1000L
     playerPreferences.sleepTimerEndTimeMs.set(endTimeMs)
 

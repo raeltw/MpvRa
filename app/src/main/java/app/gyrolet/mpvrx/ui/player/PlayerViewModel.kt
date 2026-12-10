@@ -165,8 +165,12 @@ class PlayerViewModel(
   private val scriptCurlBridge = ScriptCurlBridge(scope = viewModelScope)
 
   // Playlist items for the playlist sheet
-  private val _playlistItems = kotlinx.coroutines.flow.MutableStateFlow<List<app.gyrolet.mpvrx.ui.player.controls.components.sheets.PlaylistItem>>(emptyList())
-  val playlistItems: kotlinx.coroutines.flow.StateFlow<List<app.gyrolet.mpvrx.ui.player.controls.components.sheets.PlaylistItem>> = _playlistItems.asStateFlow()
+  private val _playlistItems =
+    kotlinx.coroutines.flow.MutableStateFlow<List<app.gyrolet.mpvrx.ui.player.controls.components.sheets.PlaylistItem>>(
+      emptyList(),
+    )
+  val playlistItems: kotlinx.coroutines.flow.StateFlow<List<app.gyrolet.mpvrx.ui.player.controls.components.sheets.PlaylistItem>> =
+    _playlistItems.asStateFlow()
 
   private val _onlineSubtitleSearchResults = MutableStateFlow<List<OnlineSubtitle>>(emptyList())
   val onlineSubtitleSearchResults: StateFlow<List<OnlineSubtitle>> = _onlineSubtitleSearchResults.asStateFlow()
@@ -334,7 +338,8 @@ class PlayerViewModel(
 
   private val _skipSegments = MutableStateFlow<List<SkipSegment>>(emptyList())
   val skipSegments: StateFlow<List<SkipSegment>> = _skipSegments.asStateFlow()
-  @Volatile private var skipSegmentsSnapshot: List<SkipSegment> = emptyList()
+  @Volatile
+  private var skipSegmentsSnapshot: List<SkipSegment> = emptyList()
 
   private val _currentSkippableSegment = MutableStateFlow<SkipSegment?>(null)
   val currentSkippableSegment: StateFlow<SkipSegment?> = _currentSkippableSegment.asStateFlow()
@@ -355,8 +360,10 @@ class PlayerViewModel(
   val introDbStatus: StateFlow<IntroDbStatus> = _introDbStatus.asStateFlow()
 
   // Media Search / Autocomplete
-  private val _mediaSearchResults = MutableStateFlow<List<app.gyrolet.mpvrx.repository.wyzie.WyzieTmdbResult>>(emptyList())
-  val mediaSearchResults: StateFlow<List<app.gyrolet.mpvrx.repository.wyzie.WyzieTmdbResult>> = _mediaSearchResults.asStateFlow()
+  private val _mediaSearchResults =
+    MutableStateFlow<List<app.gyrolet.mpvrx.repository.wyzie.WyzieTmdbResult>>(emptyList())
+  val mediaSearchResults: StateFlow<List<app.gyrolet.mpvrx.repository.wyzie.WyzieTmdbResult>> =
+    _mediaSearchResults.asStateFlow()
 
   private val _isSearchingMedia = MutableStateFlow(false)
   val isSearchingMedia: StateFlow<Boolean> = _isSearchingMedia.asStateFlow()
@@ -382,7 +389,7 @@ class PlayerViewModel(
   val selectedEpisode: StateFlow<app.gyrolet.mpvrx.repository.wyzie.WyzieEpisode?> = _selectedEpisode.asStateFlow()
 
   fun toggleOnlineSection() {
-      _isOnlineSectionExpanded.value = !_isOnlineSectionExpanded.value
+    _isOnlineSectionExpanded.value = !_isOnlineSectionExpanded.value
   }
 
   // Cache for video metadata to avoid re-extracting — LruCache handles bounds + thread-safety
@@ -449,6 +456,7 @@ class PlayerViewModel(
   val maxVolume = host.audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
   val currentVolume = MutableStateFlow(host.audioManager.getStreamVolume(AudioManager.STREAM_MUSIC))
   val currentVolumePercent = MutableStateFlow(systemVolumeToPercent(currentVolume.value))
+
   // UI state
   private val _controlsShown = MutableStateFlow(false)
   val controlsShown: StateFlow<Boolean> = _controlsShown.asStateFlow()
@@ -482,6 +490,7 @@ class PlayerViewModel(
 
   // Seek state — combined to allow atomic updates and reduce flow count
   data class SeekState(val text: String? = null, val amount: Int = 0, val isForwards: Boolean = false)
+
   private val _seekState = MutableStateFlow(SeekState())
   val seekState: StateFlow<SeekState> = _seekState.asStateFlow()
 
@@ -492,8 +501,10 @@ class PlayerViewModel(
     val bitmap: Bitmap? = null,
     val isLoading: Boolean = false,
   )
+
   private val _seekThumbnailPreview = MutableStateFlow(SeekThumbnailPreview())
   val seekThumbnailPreview: StateFlow<SeekThumbnailPreview> = _seekThumbnailPreview.asStateFlow()
+
   private data class SeekThumbnailRequest(
     val source: String,
     val positionSeconds: Float,
@@ -501,6 +512,7 @@ class PlayerViewModel(
     val bucket: Int,
     val requestId: Long,
   )
+
   private val seekThumbnailRequestLock = Any()
   private var pendingSeekThumbnailRequest: SeekThumbnailRequest? = null
   private var seekThumbnailWorkerJob: Job? = null
@@ -544,12 +556,14 @@ class PlayerViewModel(
   private val _videoHash = MutableStateFlow<String?>(null)
   val videoHash: StateFlow<String?> = _videoHash.asStateFlow()
   private var videoHashJob: Job? = null
+
   @Volatile
   private var videoHashGeneration = 0
 
   // External subtitle tracking
   private val _externalSubtitles = mutableListOf<String>()
   val externalSubtitles: List<String> get() = _externalSubtitles.toList()
+
   // Mutex to prevent race-condition duplicates when scan adds multiple subtitle URIs concurrently
   private val subtitleAddMutex = Mutex()
 
@@ -578,11 +592,13 @@ class PlayerViewModel(
 
   // A-B Loop state — combined for atomic updates
   data class ABLoopState(val a: Double? = null, val b: Double? = null, val isExpanded: Boolean = false)
+
   private val _abLoopState = MutableStateFlow(ABLoopState())
   val abLoopState: StateFlow<ABLoopState> = _abLoopState.asStateFlow()
 
   // Transform state (mirror + flip) — combined, saves 1 StateFlow object
   data class TransformState(val isMirrored: Boolean = false, val isVerticalFlipped: Boolean = false)
+
   private val _transformState = MutableStateFlow(TransformState())
   val transformState: StateFlow<TransformState> = _transformState.asStateFlow()
 
@@ -647,18 +663,21 @@ class PlayerViewModel(
   private var ambientDebounceJob: kotlinx.coroutines.Job? = null
   private var ambientShaderSeq = 0
   private var ambientShaderFile: java.io.File? = null
+
   /**
    * Caches the last compiled GLSL shader source. When [updateAmbientStretch] is called
    * but every parameter is identical to the previously compiled shader, the expensive
    * file-write + MPV shader-reload cycle is skipped entirely.
    */
   private var lastCompiledShaderCode: String? = null
+
   /**
    * Latest device thermal headroom reading ([0f] = at thermal limit, [1f] = cool).
    * Sampled every 10 s by the thermal-monitor coroutine and used to cap the ambient
    * shader sample budget before the SoC enters hard throttling.
    */
-  @Volatile private var thermalHeadroom: Float = 1.0f
+  @Volatile
+  private var thermalHeadroom: Float = 1.0f
 
   private val _isAmbientBatterySaver = MutableStateFlow(playerPreferences.ambientBatterySaver.get())
   val isAmbientBatterySaver: StateFlow<Boolean> = _isAmbientBatterySaver.asStateFlow()
@@ -686,8 +705,10 @@ class PlayerViewModel(
   val customButtons: StateFlow<List<CustomButtonState>> = _customButtons.asStateFlow()
   private var customButtonsSetupJob: Job? = null
   private val customButtonsLoadMutex = Mutex()
+
   @Volatile
   private var isMpvReadyForCustomButtons = false
+
   @Volatile
   private var customButtonsScriptPaths: Map<CustomButtonScriptLanguage, String> = emptyMap()
   private val legacyCustomButtonsLoadedFlagProperty = "user-data/mpvrx/custombuttons_loaded"
@@ -799,21 +820,21 @@ class PlayerViewModel(
         if (!_isMpvCoreReady.value) return@collect
         val dur = MPVLib.getPropertyDouble("duration")
         if (dur != null && dur > 0) {
-            _preciseDuration.value = dur.toFloat()
-            mergeSkipSegments()
-            checkPendingIntroLookup()
+          _preciseDuration.value = dur.toFloat()
+          mergeSkipSegments()
+          checkPendingIntroLookup()
 
-            // --- AMBIENT FIX: Adapt shader to new file dimensions by @Chinna95P ---
-            if (_isAmbientEnabled.value) {
-                lastAmbientScaleX = -1.0 // Force a complete shader rewrite
-                ambientDebounceJob?.cancel()
-                ambientDebounceJob = viewModelScope.launch(renderPrepDispatcher) {
-                    // Slight delay ensures MPV's video-params (w/h/crop) are fully populated
-                    delay(250)
-                    updateAmbientStretch()
-                }
+          // --- AMBIENT FIX: Adapt shader to new file dimensions by @Chinna95P ---
+          if (_isAmbientEnabled.value) {
+            lastAmbientScaleX = -1.0 // Force a complete shader rewrite
+            ambientDebounceJob?.cancel()
+            ambientDebounceJob = viewModelScope.launch(renderPrepDispatcher) {
+              // Slight delay ensures MPV's video-params (w/h/crop) are fully populated
+              delay(250)
+              updateAmbientStretch()
             }
-            // --------------------------------------------------------
+          }
+          // --------------------------------------------------------
         }
       }
     }
@@ -822,7 +843,7 @@ class PlayerViewModel(
       chapters
         .collect { chapterList ->
           refreshChapterDerivedSegments(chapterList)
-      }
+        }
     }
 
     viewModelScope.launch(playbackStateDispatcher) {
@@ -830,7 +851,7 @@ class PlayerViewModel(
         playerPreferences.customIntroKeywordsEnabled.changes(),
         playerPreferences.customIntroKeywords.changes(),
         playerPreferences.customOutroKeywordsEnabled.changes(),
-        playerPreferences.customOutroKeywords.changes()
+        playerPreferences.customOutroKeywords.changes(),
       ) { _, _, _, _ -> }.collect {
         refreshChapterDerivedSegments(chapters.value)
       }
@@ -931,6 +952,15 @@ class PlayerViewModel(
 
     val appContext = host.context.applicationContext
     androidSystemInfoBridgeJob = viewModelScope.launch(playbackStateDispatcher) {
+      //261210
+      launch {
+        _remainingTime.collect { seconds ->
+          runCatching {
+            MPVLib.setPropertyInt("user-data/android/sleep-remain", seconds.coerceAtLeast(0))
+          }
+        }
+      }
+
       while (isActive) {
         publishAndroidBatteryState(appContext)
         delay(30_000L)
@@ -1037,7 +1067,8 @@ class PlayerViewModel(
           } catch (e: Exception) {
             // Fallback to old format for backward compatibility
             try {
-              val customButtonsList = json.decodeFromString<List<app.gyrolet.mpvrx.ui.preferences.CustomButton>>(jsonString)
+              val customButtonsList =
+                json.decodeFromString<List<app.gyrolet.mpvrx.ui.preferences.CustomButton>>(jsonString)
               customButtonsList.forEachIndexed { index, btn ->
                 val safeId = btn.id.replace("-", "_")
                 val isLeft = index < 4 // First 4 are left buttons, rest are right
@@ -1271,7 +1302,7 @@ class PlayerViewModel(
     language: CustomButtonScriptLanguage,
     scriptBuilder: StringBuilder,
     isLeft: Boolean,
-    uiList: MutableList<CustomButtonState>
+    uiList: MutableList<CustomButtonState>,
   ) {
     if (label.isNotBlank()) {
       uiList.add(CustomButtonState(originalId, label, isLeft))
@@ -1320,9 +1351,10 @@ class PlayerViewModel(
               $command
           end
           mp.register_script_message('$messageName', $functionName)
-          """.trimIndent()
+          """.trimIndent(),
         )
       }
+
       CustomButtonScriptLanguage.JS -> {
         append(
           """
@@ -1331,7 +1363,7 @@ class PlayerViewModel(
               $command
           };
           mp.register_script_message('$messageName', $functionName);
-          """.trimIndent()
+          """.trimIndent(),
         )
       }
     }
@@ -1386,7 +1418,7 @@ class PlayerViewModel(
         // Karaoke / lyrics
         "lrc", "krc",
         // Fallback / raw text
-        "txt", "pgs"
+        "txt", "pgs",
       )
   }
 
@@ -1474,11 +1506,14 @@ class PlayerViewModel(
             try {
               host.context.contentResolver.takePersistableUriPermission(
                 uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                Intent.FLAG_GRANT_READ_URI_PERMISSION,
               )
             } catch (e: SecurityException) {
               // Permission already granted, not available, or not needed (e.g. from tree).
-              android.util.Log.i("PlayerViewModel", "Persistent permission not taken for $uri (may already have it via tree)")
+              android.util.Log.i(
+                "PlayerViewModel",
+                "Persistent permission not taken for $uri (may already have it via tree)",
+              )
             }
           }
 
@@ -1535,7 +1570,7 @@ class PlayerViewModel(
   fun translateSubtitle(track: TrackNode, targetLanguage: String) {
     val externalPath = track.externalFilename ?: return
     val uriString = mpvPathToUriMap[externalPath] ?: externalPath
-    
+
     // Convert file path to proper URI if needed
     val uri = if (uriString.startsWith("/")) {
       File(uriString).toUri()
@@ -1547,7 +1582,8 @@ class PlayerViewModel(
     translationJob = viewModelScope.launch(Dispatchers.IO) {
       _isTranslatingSub.value = true
       _translatingTrackId.value = track.id
-      _translatingTrackName.value = getFileNameFromUri(uri)?.let { it.substringBeforeLast(".") }?.lowercase() ?: "subtitle"
+      _translatingTrackName.value =
+        getFileNameFromUri(uri)?.let { it.substringBeforeLast(".") }?.lowercase() ?: "subtitle"
       _translationProgress.value = 0f
       _translationStatus.value = "Preparing translation"
 
@@ -1644,8 +1680,9 @@ class PlayerViewModel(
           val baseName = currentMediaTitle.substringBeforeLast(".").ifBlank { "video" }
           val sanitizedLang = actualLanguage.replace(" ", "_")
           val newFileName = "${baseName}.${sanitizedLang}.AI.${generated.extension}"
-          val savedUri = saveTranslatedSubtitle(videoUri, newFileName, generated.extension, sanitizedLang, generated.content)
-            ?: throw Exception("Could not save generated subtitles")
+          val savedUri =
+            saveTranslatedSubtitle(videoUri, newFileName, generated.extension, sanitizedLang, generated.content)
+              ?: throw Exception("Could not save generated subtitles")
           withContext(Dispatchers.Main) {
             addSubtitle(savedUri, select = true)
             showToast("Generated subtitles: $newFileName")
@@ -1755,10 +1792,11 @@ class PlayerViewModel(
       if (parent?.exists() == true) {
         val saved = File(parent, newFileName).also { it.writeText(translatedContent) }.toUri()
         // Clean up common buggy patterns: .AI.ext, lang.AI.ext, ..AI.ext
-        listOf(".AI.${extension}", "${targetLanguage}.AI.${extension}", "..AI.${extension}").filter { it.isNotBlank() }.forEach { pattern ->
-          val buggy = File(parent, pattern)
-          if (buggy.exists() && buggy.name != newFileName) buggy.delete()
-        }
+        listOf(".AI.${extension}", "${targetLanguage}.AI.${extension}", "..AI.${extension}").filter { it.isNotBlank() }
+          .forEach { pattern ->
+            val buggy = File(parent, pattern)
+            if (buggy.exists() && buggy.name != newFileName) buggy.delete()
+          }
         return saved
       }
     }
@@ -1777,7 +1815,11 @@ class PlayerViewModel(
             output.write(translatedContent.toByteArray())
           }
           // Clean up common buggy patterns
-          listOf(".AI.${extension}", "${targetLanguage}.AI.${extension}", "..AI.${extension}").filter { it.isNotBlank() }.forEach { pattern ->
+          listOf(
+            ".AI.${extension}",
+            "${targetLanguage}.AI.${extension}",
+            "..AI.${extension}",
+          ).filter { it.isNotBlank() }.forEach { pattern ->
             parentDocument.findFile(pattern)?.let { buggy ->
               if (buggy.uri != targetDocument.uri) buggy.delete()
             }
@@ -1795,10 +1837,11 @@ class PlayerViewModel(
     // Clean up common buggy patterns in fallback dir
     val backupParent = backupFile.parentFile
     if (backupParent != null) {
-      listOf(".AI.${extension}", "${targetLanguage}.AI.${extension}", "..AI.${extension}").filter { it.isNotBlank() }.forEach { pattern ->
-        val buggy = File(backupParent, pattern)
-        if (buggy.exists() && buggy.name != newFileName) buggy.delete()
-      }
+      listOf(".AI.${extension}", "${targetLanguage}.AI.${extension}", "..AI.${extension}").filter { it.isNotBlank() }
+        .forEach { pattern ->
+          val buggy = File(backupParent, pattern)
+          if (buggy.exists() && buggy.name != newFileName) buggy.delete()
+        }
     }
     return backupFile.toUri()
   }
@@ -1891,18 +1934,18 @@ class PlayerViewModel(
 
       // 2. Reset Video Zoom
       if (_videoZoom.value != 0f) {
-          _videoZoom.value = 0f
-          runCatching { MPVLib.setPropertyDouble("video-zoom", 0.0) }
+        _videoZoom.value = 0f
+        runCatching { MPVLib.setPropertyDouble("video-zoom", 0.0) }
       }
 
       // 3. Reset Video Pan
       if (_videoPanX.value != 0f || _videoPanY.value != 0f) {
-          _videoPanX.value = 0f
-          _videoPanY.value = 0f
-          runCatching {
-              MPVLib.setPropertyDouble("video-pan-x", 0.0)
-              MPVLib.setPropertyDouble("video-pan-y", 0.0)
-          }
+        _videoPanX.value = 0f
+        _videoPanY.value = 0f
+        runCatching {
+          MPVLib.setPropertyDouble("video-pan-x", 0.0)
+          MPVLib.setPropertyDouble("video-pan-y", 0.0)
+        }
       }
       // ---------------------------------------------------
     }
@@ -2018,18 +2061,18 @@ class PlayerViewModel(
         val outcome = if (provider == IntroSegmentProvider.HYBRID) {
           val channel = kotlinx.coroutines.channels.Channel<IntroDbLookupOutcome>(3)
           val lookupJobs = listOf(
-              IntroSegmentProvider.INTRO_DB,
-              IntroSegmentProvider.THE_INTRO_DB,
-              IntroSegmentProvider.ANI_SKIP
+            IntroSegmentProvider.INTRO_DB,
+            IntroSegmentProvider.THE_INTRO_DB,
+            IntroSegmentProvider.ANI_SKIP,
           ).map { p ->
-              launch(kotlinx.coroutines.Dispatchers.IO) {
-                  try {
-                      val res = introDbRepository.lookupSegments(lookupRequest.copy(provider = p))
-                      channel.send(res)
-                  } catch (e: Exception) {
-                      channel.send(IntroDbLookupOutcome.Error(e.message ?: "unknown", p))
-                  }
+            launch(kotlinx.coroutines.Dispatchers.IO) {
+              try {
+                val res = introDbRepository.lookupSegments(lookupRequest.copy(provider = p))
+                channel.send(res)
+              } catch (e: Exception) {
+                channel.send(IntroDbLookupOutcome.Error(e.message ?: "unknown", p))
               }
+            }
           }
 
           var finalOutcome: IntroDbLookupOutcome? = null
@@ -2037,38 +2080,51 @@ class PlayerViewModel(
           val receivedOutcomes = mutableListOf<IntroDbLookupOutcome>()
 
           for (i in 0 until 3) {
-              val out = channel.receive()
-              receivedOutcomes.add(out)
-              if (out is IntroDbLookupOutcome.Loaded) {
-                  loadedOutcome = out
-                  break
-              }
+            val out = channel.receive()
+            receivedOutcomes.add(out)
+            if (out is IntroDbLookupOutcome.Loaded) {
+              loadedOutcome = out
+              break
+            }
           }
 
           // Cancel remaining lookup jobs if we got a loaded outcome
           lookupJobs.forEach { it.cancel() }
 
           if (loadedOutcome != null) {
-              IntroDbLookupOutcome.Loaded(
-                  imdbId = loadedOutcome.imdbId,
-                  segments = loadedOutcome.segments,
-                  source = loadedOutcome.source,
-                  provider = IntroSegmentProvider.HYBRID
-              )
+            IntroDbLookupOutcome.Loaded(
+              imdbId = loadedOutcome.imdbId,
+              segments = loadedOutcome.segments,
+              source = loadedOutcome.source,
+              provider = IntroSegmentProvider.HYBRID,
+            )
           } else {
-              val firstNonError = receivedOutcomes.firstOrNull { it !is IntroDbLookupOutcome.Error }
-              val fallbackOutcome = firstNonError ?: receivedOutcomes.firstOrNull()
-              
-              if (fallbackOutcome != null) {
-                  when (fallbackOutcome) {
-                      is IntroDbLookupOutcome.NoSegments -> IntroDbLookupOutcome.NoSegments(fallbackOutcome.imdbId, fallbackOutcome.source, IntroSegmentProvider.HYBRID)
-                      is IntroDbLookupOutcome.Unresolved -> IntroDbLookupOutcome.Unresolved(fallbackOutcome.title, IntroSegmentProvider.HYBRID)
-                      is IntroDbLookupOutcome.Error -> IntroDbLookupOutcome.Error(fallbackOutcome.reason, IntroSegmentProvider.HYBRID)
-                      else -> fallbackOutcome
-                  }
-              } else {
-                  IntroDbLookupOutcome.Error("No outcomes", IntroSegmentProvider.HYBRID)
+            val firstNonError = receivedOutcomes.firstOrNull { it !is IntroDbLookupOutcome.Error }
+            val fallbackOutcome = firstNonError ?: receivedOutcomes.firstOrNull()
+
+            if (fallbackOutcome != null) {
+              when (fallbackOutcome) {
+                is IntroDbLookupOutcome.NoSegments -> IntroDbLookupOutcome.NoSegments(
+                  fallbackOutcome.imdbId,
+                  fallbackOutcome.source,
+                  IntroSegmentProvider.HYBRID,
+                )
+
+                is IntroDbLookupOutcome.Unresolved -> IntroDbLookupOutcome.Unresolved(
+                  fallbackOutcome.title,
+                  IntroSegmentProvider.HYBRID,
+                )
+
+                is IntroDbLookupOutcome.Error -> IntroDbLookupOutcome.Error(
+                  fallbackOutcome.reason,
+                  IntroSegmentProvider.HYBRID,
+                )
+
+                else -> fallbackOutcome
               }
+            } else {
+              IntroDbLookupOutcome.Error("No outcomes", IntroSegmentProvider.HYBRID)
+            }
           }
         } else {
           introDbRepository.lookupSegments(lookupRequest)
@@ -2212,7 +2268,11 @@ class PlayerViewModel(
         _introDbStatus.value =
           IntroDbStatus(
             state = IntroDbStatusState.LOADED,
-            message = cacheStatusMessage(provider, entry.message, "loaded ${entry.segments.size} marker${if (entry.segments.size == 1) "" else "s"}"),
+            message = cacheStatusMessage(
+              provider,
+              entry.message,
+              "loaded ${entry.segments.size} marker${if (entry.segments.size == 1) "" else "s"}",
+            ),
             imdbId = entry.imdbId,
             segmentCount = entry.segments.size,
           )
@@ -2343,6 +2403,7 @@ class PlayerViewModel(
             normalizedLatin.contains(Regex("""(?:^|\s)${Regex.escape(keyword)}(?:\s|$)""")) ||
               (keyword.length >= 4 && compactLatin.contains(keyword))
           }
+
           else -> compactRaw.contains(keyword.replace(" ", ""))
         }
       }
@@ -2428,7 +2489,7 @@ class PlayerViewModel(
         }
       }
 
-        MPVLib.command("sub-remove", id.toString())
+      MPVLib.command("sub-remove", id.toString())
     }
   }
 
@@ -2599,39 +2660,39 @@ class PlayerViewModel(
     includeWyzie: Boolean = true,
     includeSubtitleHub: Boolean = true,
   ) {
-     viewModelScope.launch {
-          _isSearchingSub.value = true
-          val cleanSubHubTitle = MediaInfoParser.parse(query).title.ifBlank { query.trim() }
-          val wyzieRequest =
-              OnlineSubtitleSearchRequest(
-                  query = query,
-                  tmdbId = tmdbId,
-                  season = season,
-                  episode = episode,
-                  year = year,
-                  movieHash = _videoHash.value,
-              )
-          val subtitleHubRequest =
-              OnlineSubtitleSearchRequest(
-                  query = cleanSubHubTitle,
-                  year = year,
-              )
-          onlineSubtitleOrchestrator.search(
-              wyzieRequest,
-              subtitlesPreferences.onlineSubtitleSearchMode.get(),
-              subtitleHubRequest = subtitleHubRequest,
-              includeWyzie = includeWyzie,
-              includeSubtitleHub = includeSubtitleHub,
-          )
-              .onSuccess { results ->
-                  _onlineSubtitleSearchResults.value = results
-             }
-             .onFailure {
-                 showToast("Search failed: ${it.message}")
-             }
-          _isSearchingSub.value = false
-      }
-   }
+    viewModelScope.launch {
+      _isSearchingSub.value = true
+      val cleanSubHubTitle = MediaInfoParser.parse(query).title.ifBlank { query.trim() }
+      val wyzieRequest =
+        OnlineSubtitleSearchRequest(
+          query = query,
+          tmdbId = tmdbId,
+          season = season,
+          episode = episode,
+          year = year,
+          movieHash = _videoHash.value,
+        )
+      val subtitleHubRequest =
+        OnlineSubtitleSearchRequest(
+          query = cleanSubHubTitle,
+          year = year,
+        )
+      onlineSubtitleOrchestrator.search(
+        wyzieRequest,
+        subtitlesPreferences.onlineSubtitleSearchMode.get(),
+        subtitleHubRequest = subtitleHubRequest,
+        includeWyzie = includeWyzie,
+        includeSubtitleHub = includeSubtitleHub,
+      )
+        .onSuccess { results ->
+          _onlineSubtitleSearchResults.value = results
+        }
+        .onFailure {
+          showToast("Search failed: ${it.message}")
+        }
+      _isSearchingSub.value = false
+    }
+  }
 
   private fun buildWyzieSearchPlan(
     searchTitle: String,
@@ -2683,21 +2744,21 @@ class PlayerViewModel(
   }
 
   fun downloadSubtitle(subtitle: OnlineSubtitle) {
-      viewModelScope.launch {
-          _isDownloadingSub.value = true
-          onlineSubtitleOrchestrator.download(subtitle, currentMediaTitle)
-              .onSuccess { uri ->
-                  if (subtitle.isHashMatch) {
-                    MPVLib.setPropertyDouble("sub-delay", 0.0)
-                    Log.d(TAG, "Applied perfect-sync subtitle match for ${subtitle.displayName}")
-                  }
-                  addSubtitle(uri)
-              }
-              .onFailure {
-                  showToast("Download failed: ${it.message}")
-              }
-          _isDownloadingSub.value = false
-      }
+    viewModelScope.launch {
+      _isDownloadingSub.value = true
+      onlineSubtitleOrchestrator.download(subtitle, currentMediaTitle)
+        .onSuccess { uri ->
+          if (subtitle.isHashMatch) {
+            MPVLib.setPropertyDouble("sub-delay", 0.0)
+            Log.d(TAG, "Applied perfect-sync subtitle match for ${subtitle.displayName}")
+          }
+          addSubtitle(uri)
+        }
+        .onFailure {
+          showToast("Download failed: ${it.message}")
+        }
+      _isDownloadingSub.value = false
+    }
   }
 
 
@@ -3098,13 +3159,13 @@ class PlayerViewModel(
           val currentPos = MPVLib.getPropertyInt("time-pos") ?: 0
 
           if (duration > 0 && currentPos + toApply >= duration) {
-              // If seeking past the end, force seek to 100% absolute to ensure EOF is triggered
-              MPVLib.command("seek", "100", "absolute-percent+exact")
+            // If seeking past the end, force seek to 100% absolute to ensure EOF is triggered
+            MPVLib.command("seek", "100", "absolute-percent+exact")
           } else {
-              // Use precise seeking for videos shorter than 2 minutes (120 seconds) or if preference is enabled
-              val shouldUsePreciseSeeking = playerPreferences.usePreciseSeeking.get() || duration < 120
-              val seekMode = if (shouldUsePreciseSeeking) "relative+exact" else "relative+keyframes"
-              MPVLib.command("seek", toApply.toString(), seekMode)
+            // Use precise seeking for videos shorter than 2 minutes (120 seconds) or if preference is enabled
+            val shouldUsePreciseSeeking = playerPreferences.usePreciseSeeking.get() || duration < 120
+            val seekMode = if (shouldUsePreciseSeeking) "relative+exact" else "relative+keyframes"
+            MPVLib.command("seek", toApply.toString(), seekMode)
           }
         }
       }
@@ -3119,7 +3180,10 @@ class PlayerViewModel(
 
   fun rightSeek() {
     _seekState.update { s ->
-      s.copy(amount = if ((pos ?: 0) < (duration ?: 0)) s.amount + doubleTapToSeekDuration else s.amount, isForwards = true)
+      s.copy(
+        amount = if ((pos ?: 0) < (duration ?: 0)) s.amount + doubleTapToSeekDuration else s.amount,
+        isForwards = true,
+      )
     }
     seekBy(doubleTapToSeekDuration)
   }
@@ -3283,11 +3347,13 @@ class PlayerViewModel(
         MPVLib.setPropertyDouble("panscan", 0.0)
         MPVLib.setPropertyDouble("video-aspect-override", -1.0)
       }
+
       VideoAspect.Crop -> {
         // To CROP: Reset aspect override first, then set panscan
         MPVLib.setPropertyDouble("video-aspect-override", -1.0)
         MPVLib.setPropertyDouble("panscan", 1.0)
       }
+
       VideoAspect.Stretch -> {
         // To STRETCH: Calculate screen ratio accounting for video rotation
         @Suppress("DEPRECATION")
@@ -3360,9 +3426,10 @@ class PlayerViewModel(
         ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
         ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE,
         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE,
-        -> {
+          -> {
           ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         }
+
         else -> {
           ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         }
@@ -3385,10 +3452,12 @@ class PlayerViewModel(
         val (seekValue, text) = data.split("|", limit = 2)
         seekToWithText(seekValue.toInt(), text)
       }
+
       "seek_by_with_text" -> {
         val (seekValue, text) = data.split("|", limit = 2)
         seekByWithText(seekValue.toInt(), text)
       }
+
       "seek_by" -> seekByWithText(data.toInt(), null)
       "seek_to" -> seekToWithText(data.toInt(), null)
       "software_keyboard" -> handleSoftwareKeyboard(data)
@@ -3423,6 +3492,7 @@ class PlayerViewModel(
       "frame_navigation" -> {
         sheetShown.value = Sheets.FrameNavigation
       }
+
       else -> {
         panelShown.value =
           when (data) {
@@ -3470,6 +3540,7 @@ class PlayerViewModel(
       SingleActionGesture.Custom -> viewModelScope.launch(Dispatchers.IO) {
         MPVLib.command("keypress", CustomKeyCodes.DoubleTapLeft.keyCode)
       }
+
       SingleActionGesture.None -> {}
     }
   }
@@ -3480,6 +3551,7 @@ class PlayerViewModel(
       SingleActionGesture.Custom -> viewModelScope.launch(Dispatchers.IO) {
         MPVLib.command("keypress", CustomKeyCodes.DoubleTapCenter.keyCode)
       }
+
       SingleActionGesture.Seek, SingleActionGesture.None -> {}
     }
   }
@@ -3490,6 +3562,7 @@ class PlayerViewModel(
       SingleActionGesture.Custom -> viewModelScope.launch(Dispatchers.IO) {
         MPVLib.command("keypress", CustomKeyCodes.DoubleTapCenter.keyCode)
       }
+
       SingleActionGesture.Seek, SingleActionGesture.None -> {}
     }
   }
@@ -3501,6 +3574,7 @@ class PlayerViewModel(
       SingleActionGesture.Custom -> viewModelScope.launch(Dispatchers.IO) {
         MPVLib.command("keypress", CustomKeyCodes.DoubleTapRight.keyCode)
       }
+
       SingleActionGesture.None -> {}
     }
   }
@@ -3784,7 +3858,7 @@ class PlayerViewModel(
         android.provider.MediaStore.Video.Media.DURATION,
         android.provider.MediaStore.Video.Media.WIDTH,
         android.provider.MediaStore.Video.Media.HEIGHT,
-        android.provider.MediaStore.Video.Media.DATA
+        android.provider.MediaStore.Video.Media.DATA,
       )
 
       // Determine the query URI based on the input URI scheme
@@ -3798,10 +3872,12 @@ class PlayerViewModel(
             null
           }
         }
+
         "file" -> {
           // For file:// URIs, query by path
           null
         }
+
         else -> null
       }
 
@@ -3812,7 +3888,7 @@ class PlayerViewModel(
           projection,
           null,
           null,
-          null
+          null,
         )?.use { cursor ->
           if (cursor.moveToFirst()) {
             val durationColumn = cursor.getColumnIndex(android.provider.MediaStore.Video.Media.DURATION)
@@ -3844,7 +3920,7 @@ class PlayerViewModel(
             arrayOf(android.provider.MediaStore.Video.Media.DATA),
             null,
             null,
-            null
+            null,
           )?.use { cursor ->
             if (cursor.moveToFirst()) {
               val dataColumn = cursor.getColumnIndex(android.provider.MediaStore.Video.Media.DATA)
@@ -3852,6 +3928,7 @@ class PlayerViewModel(
             } else null
           }
         }
+
         else -> null
       }
 
@@ -3864,7 +3941,7 @@ class PlayerViewModel(
           projection,
           selection,
           selectionArgs,
-          null
+          null,
         )?.use { cursor ->
           if (cursor.moveToFirst()) {
             val durationColumn = cursor.getColumnIndex(android.provider.MediaStore.Video.Media.DURATION)
@@ -3888,7 +3965,11 @@ class PlayerViewModel(
 
       null
     } catch (e: Exception) {
-      android.util.Log.w("PlayerViewModel", "Failed to get metadata from MediaStore for $uri, will try MediaMetadataRetriever", e)
+      android.util.Log.w(
+        "PlayerViewModel",
+        "Failed to get metadata from MediaStore for $uri, will try MediaMetadataRetriever",
+        e,
+      )
       null
     }
   }
@@ -3910,7 +3991,6 @@ class PlayerViewModel(
       String.format("%d:%02d", minutes, seconds)
     }
   }
-
 
 
   fun playPlaylistItem(index: Int) {
@@ -4149,7 +4229,7 @@ class PlayerViewModel(
     val pipelineReady = isHdrScreenOutputAvailable(mode)
     if (mode != HdrScreenMode.OFF && !pipelineReady) {
       val message = if (mode == HdrScreenMode.LINEAR) "Linear HDR needs GPU Next + Vulkan"
-                    else "HDR Screen output needs GPU Next"
+      else "HDR Screen output needs GPU Next"
       playerUpdate.value = PlayerUpdates.ShowText(message)
       applyHdrScreenOutput(HdrScreenMode.OFF)
       return
@@ -4326,7 +4406,7 @@ class PlayerViewModel(
     vignetteStrength: Float = _ambientVignetteStrength.value,
     warmth: Float = _ambientWarmth.value,
     fadeCurve: Float = _ambientFadeCurve.value,
-    opacity: Float = _ambientOpacity.value
+    opacity: Float = _ambientOpacity.value,
   ) {
     _ambientBlurSamples.value = blurSamples
     _ambientMaxRadius.value = maxRadius
@@ -4426,6 +4506,7 @@ class PlayerViewModel(
           opacity = preset.opacity,
         )
       }
+
       AmbientVisualMode.FRAME_EXTEND -> applyFrameExtendPreset(AmbientShaderPresets.frameExtendFast)
     }
   }
@@ -4446,6 +4527,7 @@ class PlayerViewModel(
           opacity = preset.opacity,
         )
       }
+
       AmbientVisualMode.FRAME_EXTEND -> applyFrameExtendPreset(AmbientShaderPresets.frameExtendBalanced)
     }
   }
@@ -4466,6 +4548,7 @@ class PlayerViewModel(
           opacity = preset.opacity,
         )
       }
+
       AmbientVisualMode.FRAME_EXTEND -> applyFrameExtendPreset(AmbientShaderPresets.frameExtendHighQuality)
     }
   }
@@ -4486,6 +4569,7 @@ class PlayerViewModel(
           opacity = preset.opacity,
         )
       }
+
       AmbientVisualMode.FRAME_EXTEND -> applyFrameExtendPreset(AmbientShaderPresets.frameExtendEco)
     }
   }
@@ -4553,8 +4637,8 @@ class PlayerViewModel(
 
       var vidW = (MPVLib.getPropertyInt("video-params/w") ?: 1920).toDouble()
       var vidH = (MPVLib.getPropertyInt("video-params/h") ?: 1080).toDouble()
-      val par  = MPVLib.getPropertyDouble("video-params/par") ?: 1.0
-      val rot  = MPVLib.getPropertyInt("video-params/rotate") ?: 0
+      val par = MPVLib.getPropertyDouble("video-params/par") ?: 1.0
+      val rot = MPVLib.getPropertyInt("video-params/rotate") ?: 0
 
       // Intercept autocrop boundaries — if a crop is active, use the cropped dimensions
       // so the shader's aspect-ratio math matches the actual visible video area
@@ -4570,10 +4654,12 @@ class PlayerViewModel(
       // Apply pixel aspect ratio (non-square pixels)
       vidW *= par
       // Swap dimensions for 90°/270° rotated videos (portrait shot stored as landscape)
-      if (rot == 90 || rot == 270) { val tmp = vidW; vidW = vidH; vidH = tmp }
+      if (rot == 90 || rot == 270) {
+        val tmp = vidW; vidW = vidH; vidH = tmp
+      }
 
       val screenAr = osdW.toDouble() / osdH.toDouble()
-      val vidAr    = vidW / vidH
+      val vidAr = vidW / vidH
 
       // Scale the video to fill the screen — the shader remaps it back to the
       // correct aspect ratio, so only the "overflow" area receives ambient glow.
@@ -4581,7 +4667,8 @@ class PlayerViewModel(
       val scaleY = if (vidAr > screenAr) vidAr / screenAr else 1.0
 
       if (Math.abs(scaleX - lastAmbientScaleX) > 0.001 ||
-          Math.abs(scaleY - lastAmbientScaleY) > 0.001) {
+        Math.abs(scaleY - lastAmbientScaleY) > 0.001
+      ) {
         lastAmbientScaleX = scaleX
         lastAmbientScaleY = scaleY
         MPVLib.setPropertyDouble("video-scale-x", scaleX)
@@ -4591,20 +4678,20 @@ class PlayerViewModel(
       MPVLib.setPropertyString("blend-subtitles", blendMode)
 
       // ── Snapshot current parameter values ─────────────────────────────────
-      val sx      = lastAmbientScaleX
-      val sy      = lastAmbientScaleY
+      val sx = lastAmbientScaleX
+      val sy = lastAmbientScaleY
       // Thermal-aware sample budget: cap shader complexity before the device enters
       // hard CPU/GPU throttling.  On a cool device this is a no-op.
       val rawSamples = _ambientBlurSamples.value
       val samples = ThermalMonitor.clampAmbientSampleBudget(rawSamples, thermalHeadroom)
-      val radius  = _ambientMaxRadius.value
-      val glow    = _ambientGlowIntensity.value
-      val sat     = _ambientSatBoost.value
-      val dither  = _ambientDitherNoise.value
-      val bezel   = _ambientBezelDepth.value
-      val vignette= _ambientVignetteStrength.value
-      val warmth  = _ambientWarmth.value
-      val curve   = _ambientFadeCurve.value
+      val radius = _ambientMaxRadius.value
+      val glow = _ambientGlowIntensity.value
+      val sat = _ambientSatBoost.value
+      val dither = _ambientDitherNoise.value
+      val bezel = _ambientBezelDepth.value
+      val vignette = _ambientVignetteStrength.value
+      val warmth = _ambientWarmth.value
+      val curve = _ambientFadeCurve.value
       val opacity = _ambientOpacity.value
 
       // ── Generate GLSL shader ───────────────────────────────────────────────
@@ -4684,6 +4771,7 @@ class PlayerViewModel(
             fadeCurve = fadeCurve,
             ecoMode = ecoMode,
           )
+
         AmbientVisualMode.FRAME_EXTEND ->
           AmbientFrameExtendShaderSpec(
             context = context,

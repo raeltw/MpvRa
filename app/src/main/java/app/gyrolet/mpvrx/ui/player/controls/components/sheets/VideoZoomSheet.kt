@@ -60,7 +60,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import app.gyrolet.mpvrx.preferences.AdvancedPreferences
-
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 
 @Composable
 fun VideoZoomSheet(
@@ -525,12 +526,17 @@ private fun ZoomVideoSheet(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       } else {
-        FlowRow(
+        //FlowRow(
+        //  horizontalArrangement = Arrangement.spacedBy(8.dp),
+        //  verticalArrangement = Arrangement.spacedBy(8.dp),
+        //) {
+        //presets.forEach { preset ->
+        //261211 小修 改成太長有卷軸
+        LazyRow(
+          modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          presets.forEach { preset ->
-            val isSelected =
+          items(presets) { preset ->            val isSelected =
               kotlin.math.abs(zoom - preset.zoom) < 0.001f &&
                 kotlin.math.abs(panX - preset.panX) < 0.001f &&
                 kotlin.math.abs(panY - preset.panY) < 0.001f

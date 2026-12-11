@@ -98,7 +98,7 @@ fun MoreSheet(
   val enableLuaScripts by advancedPreferences.enableLuaScripts.collectAsState()
   val selectedLuaScripts by advancedPreferences.selectedLuaScripts.collectAsState()
   val mpvConfStorageLocation by advancedPreferences.mpvConfStorageUri.collectAsState()
-  
+
   val enableAnime4K by decoderPreferences.enableAnime4K.collectAsState()
   val anime4kMode by decoderPreferences.anime4kMode.collectAsState()
   val anime4kDarken by decoderPreferences.anime4kDarken.collectAsState()
@@ -113,32 +113,37 @@ fun MoreSheet(
   val scope = rememberCoroutineScope()
 
   PlayerSheet(
-    onDismissRequest,
-    modifier,
+    onDismissRequest = onDismissRequest,
+    customMaxWidth = 420.dp,
+    modifier = modifier,
+    surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
-    Column(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(MaterialTheme.spacing.medium)
-          .verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+    androidx.compose.runtime.CompositionLocalProvider(
+      androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+      Column(
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.spacing.medium)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
       ) {
-        Text(
-          text = stringResource(id = R.string.player_sheets_more_title),
-          style = MaterialTheme.typography.headlineMedium,
-        )
         Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          // 261205
-          // 搬到 icon
-          /* var isSleepTimerDialogShown by remember { mutableStateOf(false) }
+          Text(
+            text = stringResource(id = R.string.player_sheets_more_title),
+            style = MaterialTheme.typography.headlineMedium,
+          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            // 261205
+            // 搬到 icon
+            /* var isSleepTimerDialogShown by remember { mutableStateOf(false) }
           TextButton(onClick = { isSleepTimerDialogShown = true }) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -165,151 +170,157 @@ fun MoreSheet(
               }
             }
           } */
-          TextButton(onClick = onEnterFiltersPanel) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-            ) {
-              Icon(imageVector = Icons.Default.Tune, contentDescription = null)
-              Text(text = stringResource(id = R.string.player_sheets_filters_title))
-            }
-          }
-          TextButton(
-            onClick = onEnterLuaScriptsPanel,
-            enabled = mpvConfStorageLocation.isNotBlank(),
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-            ) {
-              Icon(
-                imageVector = Icons.Default.Code,
-                contentDescription = null,
-                tint =
-                  if (enableLuaScripts && selectedLuaScripts.isNotEmpty()) {
-                    MaterialTheme.colorScheme.primary
-                  } else {
-                    LocalContentColor.current
-                  },
-              )
-              Text(
-                text =
-                  if (selectedLuaScripts.isEmpty()) {
-                    "Scripts"
-                  } else {
-                    "Scripts (${selectedLuaScripts.size})"
-                  },
-                color =
-                  if (enableLuaScripts && selectedLuaScripts.isNotEmpty()) {
-                    MaterialTheme.colorScheme.primary
-                  } else {
-                    LocalContentColor.current
-                  },
-              )
-            }
-          }
-        }
-      }
-      Text(
-        text = stringResource(R.string.player_sheets_stats_page_title),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary
-      )
-      LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
-      ) {
-        items(7) { page ->
-          FilterChip(
-            label = {
-              Text(
-                stringResource(
-                  if (page ==
-                    0
-                  ) {
-                    R.string.player_sheets_tracks_off
-                  } else {
-                    R.string.player_sheets_stats_page_chip
-                  },
-                  page,
-                ),
-              )
-            },
-            onClick = {
-              when (page) {
-                0 -> {
-                  if (statisticsPage in 1..5) MPVLib.command("script-binding", "stats/display-stats-toggle")
-                }
-                6 -> {
-                  if (statisticsPage in 1..5) MPVLib.command("script-binding", "stats/display-stats-toggle")
-                }
-                else -> {
-                  if (statisticsPage == 0 || statisticsPage == 6) MPVLib.command("script-binding", "stats/display-stats-toggle")
-                  MPVLib.command("script-binding", "stats/display-page-$page")
-                }
+            TextButton(onClick = onEnterFiltersPanel) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+              ) {
+                Icon(imageVector = Icons.Default.Tune, contentDescription = null)
+                Text(text = stringResource(id = R.string.player_sheets_filters_title))
               }
-              advancedPreferences.enabledStatisticsPage.set(page)
-            },
-            selected = statisticsPage == page,
-            leadingIcon = null,
-          )
+            }
+            TextButton(
+              onClick = onEnterLuaScriptsPanel,
+              enabled = mpvConfStorageLocation.isNotBlank(),
+            ) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+              ) {
+                Icon(
+                  imageVector = Icons.Default.Code,
+                  contentDescription = null,
+                  tint =
+                    if (enableLuaScripts && selectedLuaScripts.isNotEmpty()) {
+                      MaterialTheme.colorScheme.primary
+                    } else {
+                      LocalContentColor.current
+                    },
+                )
+                Text(
+                  text =
+                    if (selectedLuaScripts.isEmpty()) {
+                      "Scripts"
+                    } else {
+                      "Scripts (${selectedLuaScripts.size})"
+                    },
+                  color =
+                    if (enableLuaScripts && selectedLuaScripts.isNotEmpty()) {
+                      MaterialTheme.colorScheme.primary
+                    } else {
+                      LocalContentColor.current
+                    },
+                )
+              }
+            }
+          }
         }
-      }
-
-      // Shaders Controls
-      if (enableAnime4K && (!gpuNext || useVulkan)) {
-        val isHighRes = (videoWidth ?: 0) >= 3840 || (videoHeight ?: 0) >= 2160
-
-        // Presets (Mode) - Now on Top
         Text(
-            text = stringResource(R.string.anime4k_mode_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+          text = stringResource(R.string.player_sheets_stats_page_title),
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.primary,
         )
-        
-        if (isHighRes) {
-            Text(
-                text = "Not available for 4K/8K video",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-        }
-
         LazyRow(
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
-          items(Anime4KManager.Mode.entries) { mode ->
+          items(7) { page ->
             FilterChip(
-              label = { Text(stringResource(mode.titleRes)) },
-              selected = anime4kMode == mode.name,
-              enabled = !isHighRes || mode == Anime4KManager.Mode.OFF,
-              leadingIcon = null,
+              label = {
+                Text(
+                  stringResource(
+                    if (page ==
+                      0
+                    ) {
+                      R.string.player_sheets_tracks_off
+                    } else {
+                      R.string.player_sheets_stats_page_chip
+                    },
+                    page,
+                  ),
+                )
+              },
               onClick = {
-                decoderPreferences.anime4kMode.set(mode.name)
+                when (page) {
+                  0 -> {
+                    if (statisticsPage in 1..5) MPVLib.command("script-binding", "stats/display-stats-toggle")
+                  }
 
-                // Apply shaders immediately (runtime change)
-                scope.launch(Dispatchers.Default) {
-                  applyAnime4KRuntimeSelection(
-                    anime4kManager = anime4kManager,
-                    mode = mode.name,
-                    quality = decoderPreferences.anime4kQuality.get(),
-                    darken = anime4kDarken,
-                    thin = anime4kThin,
-                    deblur = anime4kDeblur,
-                    onAnime4KChanged = onAnime4KChanged,
-                  )
+                  6 -> {
+                    if (statisticsPage in 1..5) MPVLib.command("script-binding", "stats/display-stats-toggle")
+                  }
+
+                  else -> {
+                    if (statisticsPage == 0 || statisticsPage == 6) MPVLib.command(
+                      "script-binding",
+                      "stats/display-stats-toggle",
+                    )
+                    MPVLib.command("script-binding", "stats/display-page-$page")
+                  }
                 }
-              }
+                advancedPreferences.enabledStatisticsPage.set(page)
+              },
+              selected = statisticsPage == page,
+              leadingIcon = null,
             )
           }
         }
 
+        // Shaders Controls
+        if (enableAnime4K && (!gpuNext || useVulkan)) {
+          val isHighRes = (videoWidth ?: 0) >= 3840 || (videoHeight ?: 0) >= 2160
+
+          // Presets (Mode) - Now on Top
+          Text(
+            text = stringResource(R.string.anime4k_mode_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+
+          if (isHighRes) {
+            Text(
+              text = "Not available for 4K/8K video",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.error,
+              modifier = Modifier.padding(bottom = 4.dp),
+            )
+          }
+
+          LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
+          ) {
+            items(Anime4KManager.Mode.entries) { mode ->
+              FilterChip(
+                label = { Text(stringResource(mode.titleRes)) },
+                selected = anime4kMode == mode.name,
+                enabled = !isHighRes || mode == Anime4KManager.Mode.OFF,
+                leadingIcon = null,
+                onClick = {
+                  decoderPreferences.anime4kMode.set(mode.name)
+
+                  // Apply shaders immediately (runtime change)
+                  scope.launch(Dispatchers.Default) {
+                    applyAnime4KRuntimeSelection(
+                      anime4kManager = anime4kManager,
+                      mode = mode.name,
+                      quality = decoderPreferences.anime4kQuality.get(),
+                      darken = anime4kDarken,
+                      thin = anime4kThin,
+                      deblur = anime4kDeblur,
+                      onAnime4KChanged = onAnime4KChanged,
+                    )
+                  }
+                },
+              )
+            }
+          }
+
+        }
       }
     }
   }
 }
 
-private val sleepTimerPresets = listOf(10, 20, 30, 60)
+private val sleepTimerPresets = listOf(10, 20, 30, 45, 60, 90)
 
 private suspend fun applyAnime4KRuntimeSelection(
   anime4kManager: Anime4KManager,
@@ -361,7 +372,7 @@ fun TimePickerDialog(
 
   PlayerSheet(
     onDismissRequest = onDismissRequest,
-    customMaxWidth = 360.dp,
+    customMaxWidth = 420.dp,
     surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
     androidx.compose.runtime.CompositionLocalProvider(
@@ -372,17 +383,17 @@ fun TimePickerDialog(
           .verticalScroll(rememberScrollState())
           .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
 // Header
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier.fillMaxWidth(),
         ) {
           Text(
             text = stringResource(R.string.timer_title), // "Sleep Timer"
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Spacer(Modifier.height(8.dp))
           Text(
@@ -392,7 +403,7 @@ fun TimePickerDialog(
               stringResource(R.string.timer_picker_enter_timer)
             },
             style = MaterialTheme.typography.headlineMedium,
-            color = if (remainingTime > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            color = if (remainingTime > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
           )
         }
 
@@ -427,14 +438,14 @@ fun TimePickerDialog(
                 },
                 singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 textStyle = MaterialTheme.typography.headlineLarge.copy(
                   fontSize = 36.sp,
                   //fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                   color = MaterialTheme.colorScheme.onSurface,
-                  textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 ),
                 modifier = Modifier
                   .fillMaxWidth()
@@ -481,14 +492,14 @@ fun TimePickerDialog(
                 },
                 singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                  keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 textStyle = MaterialTheme.typography.headlineLarge.copy(
                   fontSize = 36.sp,
                   //fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                   color = MaterialTheme.colorScheme.onSurface,
-                  textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                  textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 ),
                 modifier = Modifier
                   .fillMaxWidth()
@@ -507,19 +518,26 @@ fun TimePickerDialog(
         // Quick Presets
         Column(
           horizontalAlignment = Alignment.Start,
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier.fillMaxWidth(),
         ) {
           Text(
             "Quick Presets",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp)
+            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller),
           )
-          FlowRow(
+          //FlowRow(
+          //  horizontalArrangement = Arrangement.spacedBy(8.dp),
+          //  verticalArrangement = Arrangement.spacedBy(8.dp),
+          //) {
+          //  sleepTimerPresets.forEach { minutes ->
+          //261211 改成卷軸式
+          LazyRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            sleepTimerPresets.forEach { minutes ->
+            items(sleepTimerPresets) { minutes ->
+
               FilterChip(
                 selected = false,
                 onClick = {
@@ -539,17 +557,19 @@ fun TimePickerDialog(
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.fillMaxWidth(),
         ) {
-          TextButton(onClick = {
-            //261206 reset 不管計時器有沒有在跑 只管方框清空
-            //onTimeSelect(0)
-            minutesText = ""
-            secondsText = ""
-          }) {
+          TextButton(
+            onClick = {
+              //261206 reset 不管計時器有沒有在跑 只管方框清空
+              //onTimeSelect(0)
+              minutesText = ""
+              secondsText = ""
+            },
+          ) {
             Text(stringResource(id = R.string.generic_reset))
           }
           Spacer(Modifier.weight(1f))
           Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
             TextButton(onClick = onDismissRequest) {
               Text(stringResource(id = R.string.generic_cancel))
@@ -579,17 +599,17 @@ fun TimePickerDialog(
 fun SectionHeaderWithInfo(
   title: String,
   onInfoClick: () -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
 ) {
   Row(
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.Start,
-    verticalAlignment = Alignment.CenterVertically
+    verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(
       text = title,
       style = MaterialTheme.typography.titleMedium,
-      color = MaterialTheme.colorScheme.primary
+      color = MaterialTheme.colorScheme.primary,
     )
     Spacer(modifier = Modifier.width(8.dp))
     IconButton(onClick = onInfoClick, modifier = Modifier.size(24.dp)) {
@@ -597,7 +617,7 @@ fun SectionHeaderWithInfo(
         imageVector = Icons.Outlined.Info,
         contentDescription = "Info",
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(16.dp)
+        modifier = Modifier.size(16.dp),
       )
     }
   }

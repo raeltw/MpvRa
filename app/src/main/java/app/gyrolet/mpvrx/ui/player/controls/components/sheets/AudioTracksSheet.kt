@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.R
 import app.gyrolet.mpvrx.preferences.AudioChannels
 import app.gyrolet.mpvrx.preferences.AudioPreferences
@@ -52,6 +53,7 @@ fun AudioTracksSheet(
 
   PlayerSheet(
     onDismissRequest = onDismissRequest,
+    customMaxWidth = 420.dp,
     surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
     androidx.compose.runtime.CompositionLocalProvider(

@@ -61,6 +61,10 @@ import org.koin.compose.koinInject
 import app.gyrolet.mpvrx.presentation.components.RepeatingIconButton
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 
 @Composable
 fun PlaybackSpeedSheet(
@@ -77,6 +81,7 @@ fun PlaybackSpeedSheet(
 ) {
   PlayerSheet(
     onDismissRequest = onDismissRequest,
+    customMaxWidth = 420.dp,
     surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
     androidx.compose.runtime.CompositionLocalProvider(
@@ -85,7 +90,8 @@ fun PlaybackSpeedSheet(
       Column(
         modifier
           .verticalScroll(rememberScrollState())
-          .padding(vertical = 8.dp),
+          //
+          .padding(vertical = MaterialTheme.spacing.small),
         verticalArrangement = Arrangement.spacedBy(6.dp)
       ) {
         // Speed Label and Value
@@ -93,11 +99,16 @@ fun PlaybackSpeedSheet(
           modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
           horizontalAlignment = Alignment.CenterHorizontally
         ) {
-          Text(text = stringResource(R.string.player_sheets_speed_slider_label), style = MaterialTheme.typography.bodyMedium)
+          Text(
+            text = stringResource(R.string.player_sheets_speed_slider_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(Modifier.height(8.dp))
           Text(
             text = "${speed.toFixed(2)}x",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            //fontWeight = FontWeight.Bold,
           )
         }
 
@@ -125,7 +136,21 @@ fun PlaybackSpeedSheet(
               onSpeedChange(snapped)
             },
             valueRange = 0.1f..4.0f,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            track = { sliderState ->
+              androidx.compose.material3.SliderDefaults.Track(
+                sliderState = sliderState,
+                modifier = Modifier.height(8.dp), // ← 改橫條粗細
+              )
+            },
+            thumb = {
+              Box(
+                modifier = Modifier
+                  .size(width = 4.dp, height = 24.dp) // ← 改中間直線的寬跟高
+                  .clip(CircleShape)
+                  .background(MaterialTheme.colorScheme.primary),
+              )
+            },
           )
 
           RepeatingIconButton(
@@ -136,9 +161,25 @@ fun PlaybackSpeedSheet(
           }
         }
 
+        Text(
+          text = "Quick Presets",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.padding(
+            start = MaterialTheme.spacing.large,
+            end = MaterialTheme.spacing.large,
+            top = MaterialTheme.spacing.medium,
+            bottom = 0.dp,
+          ),
+        )
+
         // Chips and Add/Remove Button
         Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+          //modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.spacing.medium)
+            .offset(y = (-6).dp),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
         ) {
@@ -236,7 +277,8 @@ fun PlaybackSpeedSheet(
         Row(
           modifier =
             Modifier
-              .padding(horizontal = MaterialTheme.spacing.medium),
+              .padding(horizontal = MaterialTheme.spacing.medium)
+              .padding(top = MaterialTheme.spacing.small),
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
         ) {
           Button(

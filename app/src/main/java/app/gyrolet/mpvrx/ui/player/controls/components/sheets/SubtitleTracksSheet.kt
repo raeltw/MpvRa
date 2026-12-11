@@ -202,6 +202,7 @@ fun SubtitlesSheet(
 
   PlayerSheet(
     onDismissRequest = onDismissRequest,
+    customMaxWidth = 420.dp,
     surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
   ) {
     androidx.compose.runtime.CompositionLocalProvider(

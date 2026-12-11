@@ -55,6 +55,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
+import app.gyrolet.mpvrx.preferences.AdvancedPreferences
 
 
 @Composable
@@ -66,6 +71,11 @@ fun VideoZoomSheet(
   modifier: Modifier = Modifier,
 ) {
   val playerPreferences = koinInject<PlayerPreferences>()
+  //261211 讀取user zoom & pan的設定
+  val advancedPreferences = koinInject<AdvancedPreferences>()
+  val mpvConfText by advancedPreferences.mpvConf.collectAsState()
+  val presets = remember(mpvConfText) { parseVideoBoxPresets(mpvConfText) }
+  //
   val defaultZoom by playerPreferences.defaultVideoZoom.collectAsState()
   val defaultPanX by playerPreferences.defaultVideoPanX.collectAsState()
   val defaultPanY by playerPreferences.defaultVideoPanY.collectAsState()
@@ -122,44 +132,48 @@ fun VideoZoomSheet(
       androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
     ) {
       ZoomVideoSheet(
-      zoom = zoom,
-      panX = panX,
-      panY = panY,
-      defaultZoom = defaultZoom,
-      defaultPanX = defaultPanX,
-      defaultPanY = defaultPanY,
-      panAndZoomEnabled = panAndZoomEnabled,
-      onZoomChange = { newZoom -> zoom = newZoom },
-      onPanXChange = { newPanX -> panX = newPanX },
-      onPanYChange = { newPanY -> panY = newPanY },
-      onSetAsDefault = {
-        playerPreferences.defaultVideoZoom.set(zoom)
-        playerPreferences.defaultVideoPanX.set(panX)
-        playerPreferences.defaultVideoPanY.set(panY)
-      },
-      onReset = {
-        zoom = v43_zoom
-        panX = v43_pan_x
-        panY = v43_pan_y
-        onResetVideoPan()
-      },
-      onPanAndZoomToggle = { enabled ->
-        playerPreferences.panAndZoomEnabled.set(enabled)
-        if (!enabled) {
-          panX = 0f
-          panY = 0f
+        //261211
+        presets = presets,
+        zoom = zoom,
+        panX = panX,
+        panY = panY,
+        defaultZoom = defaultZoom,
+        defaultPanX = defaultPanX,
+        defaultPanY = defaultPanY,
+        panAndZoomEnabled = panAndZoomEnabled,
+        onZoomChange = { newZoom -> zoom = newZoom },
+        onPanXChange = { newPanX -> panX = newPanX },
+        onPanYChange = { newPanY -> panY = newPanY },
+        onSetAsDefault = {
+          playerPreferences.defaultVideoZoom.set(zoom)
+          playerPreferences.defaultVideoPanX.set(panX)
+          playerPreferences.defaultVideoPanY.set(panY)
+        },
+        onReset = {
+          zoom = v43_zoom
+          panX = v43_pan_x
+          panY = v43_pan_y
           onResetVideoPan()
-        }
-      },
-      modifier = modifier,
+        },
+        onPanAndZoomToggle = { enabled ->
+          playerPreferences.panAndZoomEnabled.set(enabled)
+          if (!enabled) {
+            panX = 0f
+            panY = 0f
+            onResetVideoPan()
+          }
+        },
+        modifier = modifier,
       )
     }
   }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+//261211
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun ZoomVideoSheet(
+  presets: List<VideoBoxPreset>,
   zoom: Float,
   panX: Float,
   panY: Float,
@@ -183,10 +197,18 @@ private fun ZoomVideoSheet(
       modifier
         .fillMaxWidth()
         .verticalScroll(rememberScrollState())
-        .padding(vertical = MaterialTheme.spacing.medium),
-    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        .padding(vertical = MaterialTheme.spacing.small),
+    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.smaller),
   ) {
-// Zoom slider with +/- buttons
+    //261211 補上標題
+    Text(
+      text = "Zoom & Pan",
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.align(Alignment.CenterHorizontally),
+    )
+
+    // Zoom slider with +/- buttons
     val haptic = LocalHapticFeedback.current
     Column(
       modifier = Modifier
@@ -218,7 +240,7 @@ private fun ZoomVideoSheet(
         Slider(
           value = zoom,
           onValueChange = onZoomChange,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).height(40.dp),
           valueRange = -1f..3f,
           track = { sliderState ->
             androidx.compose.material3.SliderDefaults.Track(
@@ -316,7 +338,7 @@ private fun ZoomVideoSheet(
         Slider(
           value = panX,
           onValueChange = onPanXChange,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).height(40.dp),
           valueRange = -0.5f..0.5f,
           track = { sliderState ->
             androidx.compose.material3.SliderDefaults.Track(
@@ -413,7 +435,7 @@ private fun ZoomVideoSheet(
         Slider(
           value = panY,
           onValueChange = onPanYChange,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1f).height(40.dp),
           valueRange = -0.5f..0.5f,
           track = { sliderState ->
             androidx.compose.material3.SliderDefaults.Track(
@@ -481,103 +503,121 @@ private fun ZoomVideoSheet(
     }
 
 
-    HorizontalDivider(
-      modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
-      color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-    )
-
-    // Pan & Zoom toggle + action buttons
+    // Quick Presets（目前先顯示無設定時的提示文字）
     Column(
-      modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(horizontal = MaterialTheme.spacing.medium),
-      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+      horizontalAlignment = Alignment.Start,
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = MaterialTheme.spacing.medium),
     ) {
-      /* Pan & Zoom toggle
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Switch(
-          checked = panAndZoomEnabled,
-          onCheckedChange = onPanAndZoomToggle,
-          modifier = Modifier.scale(0.8f),
-          thumbContent = {
-            Crossfade(
-              targetState = panAndZoomEnabled,
-              animationSpec = tween(durationMillis = 200),
-              label = "SwitchIconAnimation"
-            ) { isChecked ->
-              if (isChecked) {
-                Icon(
-                  Icons.Filled.Check,
-                  contentDescription = null,
-                  modifier = Modifier.size(SwitchDefaults.IconSize),
-                  tint = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-              } else {
-                Icon(
-                  Icons.Filled.Close,
-                  contentDescription = null,
-                  modifier = Modifier.size(SwitchDefaults.IconSize),
-                  tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-              }
-            }
-          }
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        text = "Quick Presets",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.smaller),
+      )
+
+      //261211
+      if (presets.isEmpty()) {
         Text(
-          text = "Pan & Zoom",
-          style = MaterialTheme.typography.bodyMedium,
-          color = if (panAndZoomEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+          text = "# vb1 = n:high, z:-0.02, x:0, y:0",
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+      } else {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          presets.forEach { preset ->
+            val isSelected =
+              kotlin.math.abs(zoom - preset.zoom) < 0.001f &&
+                kotlin.math.abs(panX - preset.panX) < 0.001f &&
+                kotlin.math.abs(panY - preset.panY) < 0.001f
+            FilterChip(
+              selected = isSelected,
+              onClick = {
+                onZoomChange(preset.zoom)
+                onPanXChange(preset.panX)
+                onPanYChange(preset.panY)
+              },
+              label = { Text(preset.name) },
+              leadingIcon = null,
+            )
+          }
+        }
       }
-      */
+    }
 
-      // Action buttons
-// Action buttons
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        // 261206 bar/dot的間距
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    // Load / Save 靠右對齊、統一白底黑字
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = MaterialTheme.spacing.medium),
+      horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Button(
+        onClick = {
+          onZoomChange(defaultZoom)
+          onPanXChange(defaultPanX)
+          onPanYChange(defaultPanY)
+        },
+        colors = ButtonDefaults.buttonColors(
+          containerColor = Color.White,
+          contentColor = Color.Black,
+        ),
       ) {
-        OutlinedButton(
-          onClick = onSetAsDefault,
-          modifier = Modifier.weight(1f),
-        ) {
-          Text("Save", style = MaterialTheme.typography.labelMedium)
-        }
+        Text("Load", style = MaterialTheme.typography.labelMedium)
+      }
 
-        OutlinedButton(
-          onClick = {
-            onZoomChange(defaultZoom)
-            onPanXChange(defaultPanX)
-            onPanYChange(defaultPanY)
-          },
-          modifier = Modifier.weight(1f),
-        ) {
-          Text("Load", style = MaterialTheme.typography.labelMedium)
-        }
-
-        Button(
-          onClick = onReset,
-          modifier = Modifier.weight(1f),
-        ) {
-          Text("4:3", style = MaterialTheme.typography.labelMedium)
-        }
-
-        Button(
-          onClick = {
-            onZoomChange(v169_zoom)
-            onPanXChange(v169_pan_x)
-            onPanYChange(v169_pan_y)
-          },
-          modifier = Modifier.weight(1f),
-        ) {
-          Text("16:9", style = MaterialTheme.typography.labelMedium)
-        }
+      Button(
+        onClick = onSetAsDefault,
+        colors = ButtonDefaults.buttonColors(
+          containerColor = Color.White,
+          contentColor = Color.Black,
+        ),
+      ) {
+        Text("Save", style = MaterialTheme.typography.labelMedium)
       }
     }
   }
 }
+
+//261211
+data class VideoBoxPreset(
+  val name: String,
+  val zoom: Float,
+  val panX: Float,
+  val panY: Float,
+)
+
+private val vbLineRegex = Regex("""^\s*#\s*vb[a-zA-Z0-9_-]*\s*=\s*(.+)$""", RegexOption.IGNORE_CASE)
+
+fun parseVideoBoxPresets(mpvConf: String): List<VideoBoxPreset> {
+  if (mpvConf.isBlank()) return emptyList()
+  return mpvConf.lineSequence().mapNotNull { line ->
+    val match = vbLineRegex.matchEntire(line) ?: return@mapNotNull null
+    var name = "--"
+    var zoom = 0f
+    var panX = 0f
+    var panY = 0f
+
+    match.groupValues[1].split(",").forEach { token ->
+      val parts = token.split(":", limit = 2)
+      if (parts.size == 2) {
+        val key = parts[0].trim().lowercase()
+        val value = parts[1].trim()
+        when (key) {
+          "n" -> if (value.isNotEmpty()) name = value
+          "z" -> zoom = value.toFloatOrNull() ?: 0f
+          "x" -> panX = value.toFloatOrNull() ?: 0f
+          "y" -> panY = value.toFloatOrNull() ?: 0f
+        }
+      }
+    }
+
+    VideoBoxPreset(name = name, zoom = zoom, panX = panX, panY = panY)
+  }.toList()
+}
+

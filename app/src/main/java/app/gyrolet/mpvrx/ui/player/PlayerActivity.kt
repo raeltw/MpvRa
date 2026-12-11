@@ -102,7 +102,8 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
-import app.gyrolet.mpvrx.preferences.v43_zoom
+import app.gyrolet.mpvrx.ui.player.controls.components.sheets.parseVideoBoxPresets
+
 
 private enum class BackgroundPlaybackStartResult {
   Started,
@@ -2620,28 +2621,26 @@ class PlayerActivity :
 
       // Apply track selection logic (defaults only apply when no saved state)
       trackSelector.onFileLoaded(hasState)
+      
+      //261211 初始值抓 # vb1
+      val firstPreset = parseVideoBoxPresets(advancedPreferences.mpvConf.get()).firstOrNull()
 
       // Apply default zoom only if there's no saved state
-      //if (!hasState) {
-      //  withContext(Dispatchers.Main) {
-      //    // 第一次開影片 都是滿版
-      //    // val zoomPreference = playerPreferences.defaultVideoZoom.get()
-      //    val zoomPreference = v43_zoom
-      //    MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
-      //    viewModel.setVideoZoom(zoomPreference)
-      //  }
-      //}
-
-      withContext(Dispatchers.Main) {
-        val zoomPreference = playerPreferences.getVideoZoomPref(fileName).get()
-        MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
-        viewModel.setVideoZoom(zoomPreference)
-
-        val panXPreference = playerPreferences.getVideoPanXPref(fileName).get()
-        val panYPreference = playerPreferences.getVideoPanYPref(fileName).get()
-        viewModel.setVideoPan(panXPreference, panYPreference)
+      if (!hasState) {
+        withContext(Dispatchers.Main) {
+          val zoomPreference = firstPreset?.zoom ?: 0f
+          MPVLib.setPropertyDouble("video-zoom", zoomPreference.toDouble())
+          viewModel.setVideoZoom(zoomPreference)
+        }
       }
 
+      withContext(Dispatchers.Main) {
+        val panXPref = playerPreferences.getVideoPanXPref(fileName)
+        val panYPref = playerPreferences.getVideoPanYPref(fileName)
+        val panXPreference = if (panXPref.isSet()) panXPref.get() else (firstPreset?.panX ?: 0f)
+        val panYPreference = if (panYPref.isSet()) panYPref.get() else (firstPreset?.panY ?: 0f)
+        viewModel.setVideoPan(panXPreference, panYPreference)
+      }
     }
 
     // Save to recently played when video actually loads and plays
